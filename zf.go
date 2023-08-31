@@ -17,7 +17,7 @@ import (
 
 const SQL_GET_DSC_EP_SITE = "SELECT " +
 	"dsc.ep_seqno, " +
-	"(CASE mal.MAL_INST_HOST WHEN '' THEN mal.MAL_HOST ELSE mal.MAL_INST_HOST END) as ep_host, " +
+	"(CASE nvl(mal.MAL_INST_HOST,0) when 0 THEN mal.MAL_HOST ELSE mal.MAL_INST_HOST END) as ep_host, " +
 	"dcr.EP_PORT, " +
 	"dsc.EP_STATUS " +
 	"FROM V$DSC_EP_INFO dsc " +
