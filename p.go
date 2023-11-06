@@ -14,14 +14,18 @@ import (
 )
 
 // 发版标记
-var version = "8.1.3.12"
-var build_date = "2023.04.17"
-var svn = "16532"
+var version = "8.1.3.62"
+var build_date = "2023.09.20"
+var svn = "19506"
 
 var globalDmDriver = newDmDriver()
 
 func init() {
 	sql.Register("dm", globalDmDriver)
+
+	i18n.InitConfig(i18n.Messages_zh_CN)
+	i18n.InitConfig(i18n.Messages_en_US)
+	i18n.InitConfig(i18n.Messages_zh_HK)
 }
 
 func driverInit(svcConfPath string) {
@@ -30,15 +34,6 @@ func driverInit(svcConfPath string) {
 		setDriverAttributes(GlobalProperties)
 	}
 	globalDmDriver.createFilterChain(nil, GlobalProperties)
-
-	switch Locale {
-	case 0:
-		i18n.InitConfig(i18n.Messages_zh_CN)
-	case 1:
-		i18n.InitConfig(i18n.Messages_en_US)
-	case 2:
-		i18n.InitConfig(i18n.Messages_zh_TW)
-	}
 }
 
 type DmDriver struct {

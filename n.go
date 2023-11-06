@@ -155,14 +155,16 @@ const (
 
 	LANGUAGE_EN int = 1
 
+	LANGUAGE_CNT_HK = 2
+
 	COLUMN_NAME_NATURAL_CASE = 0
 
 	COLUMN_NAME_UPPER_CASE = 1
 
 	COLUMN_NAME_LOWER_CASE = 2
 
-	compressDef   = Dm_build_91
-	compressIDDef = Dm_build_92
+	compressDef   = Dm_build_361
+	compressIDDef = Dm_build_362
 
 	charCodeDef = ""
 
@@ -216,7 +218,7 @@ const (
 
 	sessionTimeoutDef = 0
 
-	osAuthTypeDef = Dm_build_74
+	osAuthTypeDef = Dm_build_344
 
 	continueBatchOnErrorDef = false
 
@@ -226,7 +228,7 @@ const (
 
 	maxRowsDef = 0
 
-	rowPrefetchDef = Dm_build_75
+	rowPrefetchDef = Dm_build_345
 
 	bufPrefetchDef = 0
 
@@ -510,7 +512,7 @@ func (c *DmConnector) setAttributes(props *Properties) error {
 	c.rwStandby = props.GetBool(RwStandbyKey, c.rwStandby)
 
 	if b := props.GetBool(IsCompressKey, false); b {
-		c.compress = Dm_build_90
+		c.compress = Dm_build_360
 	}
 
 	c.compress = props.GetInt(CompressKey, c.compress, 0, 2)
@@ -528,6 +530,7 @@ func (c *DmConnector) setAttributes(props *Properties) error {
 	c.loginEncrypt = props.GetBool(LoginEncryptKey, c.loginEncrypt)
 	c.loginCertificate = props.GetTrimString(LoginCertificateKey, c.loginCertificate)
 	c.dec2Double = props.GetBool(Dec2DoubleKey, c.dec2Double)
+	parseLanguage(props.GetString(LanguageKey, ""))
 
 	c.rwSeparate = props.GetBool(RwSeparateKey, c.rwSeparate)
 	c.rwAutoDistribute = props.GetBool(RwAutoDistributeKey, c.rwAutoDistribute)
@@ -563,7 +566,7 @@ func (c *DmConnector) setAttributes(props *Properties) error {
 	c.autoCommit = props.GetBool(AutoCommitKey, c.autoCommit)
 	c.maxRows = props.GetInt(MaxRowsKey, c.maxRows, 0, int(INT32_MAX))
 	c.rowPrefetch = props.GetInt(RowPrefetchKey, c.rowPrefetch, 0, int(INT32_MAX))
-	c.bufPrefetch = props.GetInt(BufPrefetchKey, c.bufPrefetch, int(Dm_build_76), int(Dm_build_77))
+	c.bufPrefetch = props.GetInt(BufPrefetchKey, c.bufPrefetch, int(Dm_build_346), int(Dm_build_347))
 	c.lobMode = props.GetInt(LobModeKey, c.lobMode, 1, 2)
 	c.stmtPoolMaxSize = props.GetInt(StmtPoolSizeKey, c.stmtPoolMaxSize, 0, int(INT32_MAX))
 	c.ignoreCase = props.GetBool(IgnoreCaseKey, c.ignoreCase)
@@ -632,26 +635,26 @@ func (c *DmConnector) parseOsAuthType(props *Properties) error {
 	value := props.GetString(OsAuthTypeKey, "")
 	if value != "" && !util.StringUtil.IsDigit(value) {
 		if util.StringUtil.EqualsIgnoreCase(value, "ON") {
-			c.osAuthType = Dm_build_74
+			c.osAuthType = Dm_build_344
 		} else if util.StringUtil.EqualsIgnoreCase(value, "SYSDBA") {
-			c.osAuthType = Dm_build_70
+			c.osAuthType = Dm_build_340
 		} else if util.StringUtil.EqualsIgnoreCase(value, "SYSAUDITOR") {
-			c.osAuthType = Dm_build_72
+			c.osAuthType = Dm_build_342
 		} else if util.StringUtil.EqualsIgnoreCase(value, "SYSSSO") {
-			c.osAuthType = Dm_build_71
+			c.osAuthType = Dm_build_341
 		} else if util.StringUtil.EqualsIgnoreCase(value, "AUTO") {
-			c.osAuthType = Dm_build_73
+			c.osAuthType = Dm_build_343
 		} else if util.StringUtil.EqualsIgnoreCase(value, "OFF") {
-			c.osAuthType = Dm_build_69
+			c.osAuthType = Dm_build_339
 		}
 	} else {
 		c.osAuthType = byte(props.GetInt(OsAuthTypeKey, int(c.osAuthType), 0, 4))
 	}
-	if c.user == "" && c.osAuthType == Dm_build_69 {
+	if c.user == "" && c.osAuthType == Dm_build_339 {
 		c.user = "SYSDBA"
-	} else if c.osAuthType != Dm_build_69 && c.user != "" {
+	} else if c.osAuthType != Dm_build_339 && c.user != "" {
 		return ECGO_OSAUTH_ERROR.throw()
-	} else if c.osAuthType != Dm_build_69 {
+	} else if c.osAuthType != Dm_build_339 {
 		c.user = os.Getenv("user")
 		c.password = ""
 	}
@@ -778,15 +781,31 @@ func (c *DmConnector) mergeConfigs(dsn string) error {
 
 	c.user = c.remap(c.user, userRemapStr)
 
-	if group, ok := ServerGroupMap[strings.ToLower(host)]; ok {
+	if a := props.GetTrimString(host, ""); a != "" {
+
+		if strings.HasPrefix(a, "(") && strings.HasSuffix(a, ")") {
+			a = strings.TrimSpace(a[1 : len(a)-1])
+		}
+		c.group = parseServerName(host, a)
+		if c.group != nil {
+			c.group.props = NewProperties()
+			c.group.props.SetProperties(GlobalProperties)
+		}
+	} else if group, ok := ServerGroupMap[strings.ToLower(host)]; ok {
+
 		c.group = group
 	} else {
 		host, port, err := net.SplitHostPort(host)
-		if err != nil || net.ParseIP(host) == nil {
-			c.host = hostDef
-		} else {
-			c.host = host
+		if err == nil {
+			ip := net.ParseIP(host)
+			if ip != nil && len(ip) == net.IPv6len {
+
+				host = "[" + host + "]"
+			}
 		}
+
+		c.host = host
+
 		tmpPort, err := strconv.Atoi(port)
 		if err != nil {
 			c.port = portDef
@@ -865,7 +884,7 @@ func (c *DmConnector) connectSingle(ctx context.Context) (*DmConnection, error) 
 	dc.objId = -1
 	dc.init()
 
-	dc.Access, err = dm_build_1357(dc)
+	dc.Access, err = dm_build_14(dc)
 	if err != nil {
 		return nil, err
 	}
@@ -876,7 +895,7 @@ func (c *DmConnector) connectSingle(ctx context.Context) (*DmConnection, error) 
 	}
 	defer dc.finish()
 
-	if err = dc.Access.dm_build_1399(); err != nil {
+	if err = dc.Access.dm_build_56(); err != nil {
 
 		if !dc.closed.IsSet() {
 			close(dc.closech)
