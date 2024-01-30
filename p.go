@@ -8,15 +8,16 @@ import (
 	"context"
 	"database/sql"
 	"database/sql/driver"
+	"net"
 	"sync"
 
 	"gitee.com/chunanyong/dm/i18n"
 )
 
 // 发版标记
-var version = "8.1.3.62"
-var build_date = "2023.09.20"
-var svn = "19506"
+var version = "8.1.3.100"
+var build_date = "2023.12.14"
+var svn = "20657"
 
 var globalDmDriver = newDmDriver()
 
@@ -46,6 +47,34 @@ func newDmDriver() *DmDriver {
 	d := new(DmDriver)
 	d.idGenerator = dmDriverIDGenerator
 	return d
+}
+
+// 支持自定义连接网络地址，返回标准net.Conn对象，相关数据库操作的消息包都将发送到该对象
+type DialFunc func(addr string) (net.Conn, error)
+
+// 支持自定义连接网络地址，返回标准net.Conn对象，相关数据库操作的消息包都将发送到该对象
+type DialContextFunc func(ctx context.Context, addr string) (net.Conn, error)
+
+var (
+	dialsLock sync.RWMutex
+	dials     map[string]DialContextFunc
+)
+
+// 注册自定义连接方法
+func RegisterDial(dialName string, dial DialFunc) {
+	RegisterDialContext(dialName, func(_ context.Context, addr string) (net.Conn, error) {
+		return dial(addr)
+	})
+}
+
+// 注册自定义连接方法
+func RegisterDialContext(dialName string, dial DialContextFunc) {
+	dialsLock.Lock()
+	defer dialsLock.Unlock()
+	if dials == nil {
+		dials = make(map[string]DialContextFunc)
+	}
+	dials[dialName] = dial
 }
 
 /*************************************************************
