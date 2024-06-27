@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 
 	"gitee.com/chunanyong/dm/util"
 )
@@ -111,7 +112,7 @@ var (
 	StatSqlRemoveMode = StatSqlRemoveModeDef // 记录sql数超过最大值时，sql淘汰方式
 
 	/*---------------------------------------------------------------*/
-	ServerGroupMap = make(map[string]*epGroup)
+	ServerGroupMap sync.Map
 
 	GlobalProperties = NewProperties()
 )
@@ -152,15 +153,15 @@ func load(filePath string) {
 
 		if strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]") {
 			groupName := strings.ToLower(line[1 : len(line)-1])
-			dbGroup, ok := ServerGroupMap[groupName]
+			dbGroup, ok := ServerGroupMap.Load(groupName)
 			if groupName == "" || !ok {
 				continue
 			}
-			groupProps = dbGroup.props
+			groupProps = dbGroup.(*epGroup).props
 			if groupProps.IsNil() {
 				groupProps = NewProperties()
 				groupProps.SetProperties(GlobalProperties)
-				dbGroup.props = groupProps
+				dbGroup.(*epGroup).props = groupProps
 			}
 
 		} else {
@@ -188,7 +189,7 @@ func load(filePath string) {
 				if serverGroup != nil {
 					serverGroup.props = NewProperties()
 					serverGroup.props.SetProperties(GlobalProperties)
-					ServerGroupMap[strings.ToLower(key)] = serverGroup
+					ServerGroupMap.Store(strings.ToLower(key), serverGroup)
 				}
 			}
 		}
