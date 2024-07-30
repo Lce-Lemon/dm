@@ -164,8 +164,8 @@ const (
 
 	COLUMN_NAME_LOWER_CASE = 2
 
-	compressDef   = Dm_build_776
-	compressIDDef = Dm_build_777
+	compressDef   = Dm_build_364
+	compressIDDef = Dm_build_365
 
 	charCodeDef = ""
 
@@ -219,7 +219,7 @@ const (
 
 	sessionTimeoutDef = 0
 
-	osAuthTypeDef = Dm_build_759
+	osAuthTypeDef = Dm_build_347
 
 	continueBatchOnErrorDef = false
 
@@ -229,7 +229,7 @@ const (
 
 	maxRowsDef = 0
 
-	rowPrefetchDef = Dm_build_760
+	rowPrefetchDef = Dm_build_348
 
 	bufPrefetchDef = 0
 
@@ -516,7 +516,7 @@ func (c *DmConnector) setAttributes(props *Properties) error {
 	c.rwStandby = props.GetBool(RwStandbyKey, c.rwStandby)
 
 	if b := props.GetBool(IsCompressKey, false); b {
-		c.compress = Dm_build_775
+		c.compress = Dm_build_363
 	}
 
 	c.compress = props.GetInt(CompressKey, c.compress, 0, 2)
@@ -570,7 +570,7 @@ func (c *DmConnector) setAttributes(props *Properties) error {
 	c.autoCommit = props.GetBool(AutoCommitKey, c.autoCommit)
 	c.maxRows = props.GetInt(MaxRowsKey, c.maxRows, 0, int(INT32_MAX))
 	c.rowPrefetch = props.GetInt(RowPrefetchKey, c.rowPrefetch, 0, int(INT32_MAX))
-	c.bufPrefetch = props.GetInt(BufPrefetchKey, c.bufPrefetch, int(Dm_build_761), int(Dm_build_762))
+	c.bufPrefetch = props.GetInt(BufPrefetchKey, c.bufPrefetch, int(Dm_build_349), int(Dm_build_350))
 	c.lobMode = props.GetInt(LobModeKey, c.lobMode, 1, 2)
 	c.stmtPoolMaxSize = props.GetInt(StmtPoolSizeKey, c.stmtPoolMaxSize, 0, int(INT32_MAX))
 	c.ignoreCase = props.GetBool(IgnoreCaseKey, c.ignoreCase)
@@ -639,26 +639,26 @@ func (c *DmConnector) parseOsAuthType(props *Properties) error {
 	value := props.GetString(OsAuthTypeKey, "")
 	if value != "" && !util.StringUtil.IsDigit(value) {
 		if util.StringUtil.EqualsIgnoreCase(value, "ON") {
-			c.osAuthType = Dm_build_759
+			c.osAuthType = Dm_build_347
 		} else if util.StringUtil.EqualsIgnoreCase(value, "SYSDBA") {
-			c.osAuthType = Dm_build_755
+			c.osAuthType = Dm_build_343
 		} else if util.StringUtil.EqualsIgnoreCase(value, "SYSAUDITOR") {
-			c.osAuthType = Dm_build_757
+			c.osAuthType = Dm_build_345
 		} else if util.StringUtil.EqualsIgnoreCase(value, "SYSSSO") {
-			c.osAuthType = Dm_build_756
+			c.osAuthType = Dm_build_344
 		} else if util.StringUtil.EqualsIgnoreCase(value, "AUTO") {
-			c.osAuthType = Dm_build_758
+			c.osAuthType = Dm_build_346
 		} else if util.StringUtil.EqualsIgnoreCase(value, "OFF") {
-			c.osAuthType = Dm_build_754
+			c.osAuthType = Dm_build_342
 		}
 	} else {
 		c.osAuthType = byte(props.GetInt(OsAuthTypeKey, int(c.osAuthType), 0, 4))
 	}
-	if c.user == "" && c.osAuthType == Dm_build_754 {
+	if c.user == "" && c.osAuthType == Dm_build_342 {
 		c.user = "SYSDBA"
-	} else if c.osAuthType != Dm_build_754 && c.user != "" {
+	} else if c.osAuthType != Dm_build_342 && c.user != "" {
 		return ECGO_OSAUTH_ERROR.throw()
-	} else if c.osAuthType != Dm_build_754 {
+	} else if c.osAuthType != Dm_build_342 {
 		c.user = os.Getenv("user")
 		c.password = ""
 	}
@@ -889,7 +889,7 @@ func (c *DmConnector) connectSingle(ctx context.Context) (*DmConnection, error) 
 	dc.objId = -1
 	dc.init()
 
-	dc.Access, err = dm_build_426(ctx, dc)
+	dc.Access, err = dm_build_14(ctx, dc)
 	if err != nil {
 		return nil, err
 	}
@@ -900,7 +900,7 @@ func (c *DmConnector) connectSingle(ctx context.Context) (*DmConnection, error) 
 	}
 	defer dc.finish()
 
-	if err = dc.Access.dm_build_471(); err != nil {
+	if err = dc.Access.dm_build_59(); err != nil {
 
 		if !dc.closed.IsSet() {
 			close(dc.closech)

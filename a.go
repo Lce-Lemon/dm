@@ -18,101 +18,101 @@ import (
 )
 
 const (
-	Dm_build_412 = 8192
-	Dm_build_413 = 2 * time.Second
+	Dm_build_0 = 8192
+	Dm_build_1 = 2 * time.Second
 )
 
-type dm_build_414 struct {
-	dm_build_415 net.Conn
-	dm_build_416 *tls.Conn
-	dm_build_417 *Dm_build_78
-	dm_build_418 *DmConnection
-	dm_build_419 security.Cipher
-	dm_build_420 bool
-	dm_build_421 bool
-	dm_build_422 *security.DhKey
+type dm_build_2 struct {
+	dm_build_3  net.Conn
+	dm_build_4  *tls.Conn
+	dm_build_5  *Dm_build_1282
+	dm_build_6  *DmConnection
+	dm_build_7  security.Cipher
+	dm_build_8  bool
+	dm_build_9  bool
+	dm_build_10 *security.DhKey
 
-	dm_build_423 bool
-	dm_build_424 string
-	dm_build_425 bool
+	dm_build_11 bool
+	dm_build_12 string
+	dm_build_13 bool
 }
 
-func dm_build_426(dm_build_427 context.Context, dm_build_428 *DmConnection) (*dm_build_414, error) {
-	var dm_build_429 net.Conn
-	var dm_build_430 error
+func dm_build_14(dm_build_15 context.Context, dm_build_16 *DmConnection) (*dm_build_2, error) {
+	var dm_build_17 net.Conn
+	var dm_build_18 error
 
 	dialsLock.RLock()
-	dm_build_431, dm_build_432 := dials[dm_build_428.dmConnector.dialName]
+	dm_build_19, dm_build_20 := dials[dm_build_16.dmConnector.dialName]
 	dialsLock.RUnlock()
-	if dm_build_432 {
-		dm_build_429, dm_build_430 = dm_build_431(dm_build_427, dm_build_428.dmConnector.host+":"+strconv.Itoa(int(dm_build_428.dmConnector.port)))
+	if dm_build_20 {
+		dm_build_17, dm_build_18 = dm_build_19(dm_build_15, dm_build_16.dmConnector.host+":"+strconv.Itoa(int(dm_build_16.dmConnector.port)))
 	} else {
-		dm_build_429, dm_build_430 = dm_build_434(dm_build_428.dmConnector.host+":"+strconv.Itoa(int(dm_build_428.dmConnector.port)), time.Duration(dm_build_428.dmConnector.socketTimeout)*time.Second)
+		dm_build_17, dm_build_18 = dm_build_22(dm_build_16.dmConnector.host+":"+strconv.Itoa(int(dm_build_16.dmConnector.port)), time.Duration(dm_build_16.dmConnector.socketTimeout)*time.Second)
 	}
-	if dm_build_430 != nil {
-		return nil, dm_build_430
+	if dm_build_18 != nil {
+		return nil, dm_build_18
 	}
 
-	dm_build_433 := dm_build_414{}
-	dm_build_433.dm_build_415 = dm_build_429
-	dm_build_433.dm_build_417 = Dm_build_81(Dm_build_699)
-	dm_build_433.dm_build_418 = dm_build_428
-	dm_build_433.dm_build_420 = false
-	dm_build_433.dm_build_421 = false
-	dm_build_433.dm_build_423 = false
-	dm_build_433.dm_build_424 = ""
-	dm_build_433.dm_build_425 = false
-	dm_build_428.Access = &dm_build_433
+	dm_build_21 := dm_build_2{}
+	dm_build_21.dm_build_3 = dm_build_17
+	dm_build_21.dm_build_5 = Dm_build_1285(Dm_build_287)
+	dm_build_21.dm_build_6 = dm_build_16
+	dm_build_21.dm_build_8 = false
+	dm_build_21.dm_build_9 = false
+	dm_build_21.dm_build_11 = false
+	dm_build_21.dm_build_12 = ""
+	dm_build_21.dm_build_13 = false
+	dm_build_16.Access = &dm_build_21
 
-	return &dm_build_433, nil
+	return &dm_build_21, nil
 }
 
-func dm_build_434(dm_build_435 string, dm_build_436 time.Duration) (net.Conn, error) {
-	dm_build_437, dm_build_438 := net.DialTimeout("tcp", dm_build_435, dm_build_436)
-	if dm_build_438 != nil {
-		return &net.TCPConn{}, ECGO_COMMUNITION_ERROR.addDetail("\tdial address: " + dm_build_435).throw()
+func dm_build_22(dm_build_23 string, dm_build_24 time.Duration) (net.Conn, error) {
+	dm_build_25, dm_build_26 := net.DialTimeout("tcp", dm_build_23, dm_build_24)
+	if dm_build_26 != nil {
+		return &net.TCPConn{}, ECGO_COMMUNITION_ERROR.addDetail("\tdial address: " + dm_build_23).throw()
 	}
 
-	if tcpConn, ok := dm_build_437.(*net.TCPConn); ok {
+	if tcpConn, ok := dm_build_25.(*net.TCPConn); ok {
 		tcpConn.SetKeepAlive(true)
-		tcpConn.SetKeepAlivePeriod(Dm_build_413)
+		tcpConn.SetKeepAlivePeriod(Dm_build_1)
 		tcpConn.SetNoDelay(true)
 
 	}
-	return dm_build_437, nil
+	return dm_build_25, nil
 }
 
-func (dm_build_440 *dm_build_414) dm_build_439(dm_build_441 dm_build_820) bool {
-	var dm_build_442 = dm_build_440.dm_build_418.dmConnector.compress
-	if dm_build_441.dm_build_835() == Dm_build_727 || dm_build_442 == Dm_build_776 {
+func (dm_build_28 *dm_build_2) dm_build_27(dm_build_29 dm_build_408) bool {
+	var dm_build_30 = dm_build_28.dm_build_6.dmConnector.compress
+	if dm_build_29.dm_build_423() == Dm_build_315 || dm_build_30 == Dm_build_364 {
 		return false
 	}
 
-	if dm_build_442 == Dm_build_774 {
+	if dm_build_30 == Dm_build_362 {
 		return true
-	} else if dm_build_442 == Dm_build_775 {
-		return !dm_build_440.dm_build_418.Local && dm_build_441.dm_build_833() > Dm_build_773
+	} else if dm_build_30 == Dm_build_363 {
+		return !dm_build_28.dm_build_6.Local && dm_build_29.dm_build_421() > Dm_build_361
 	}
 
 	return false
 }
 
-func (dm_build_444 *dm_build_414) dm_build_443(dm_build_445 dm_build_820) bool {
-	var dm_build_446 = dm_build_444.dm_build_418.dmConnector.compress
-	if dm_build_445.dm_build_835() == Dm_build_727 || dm_build_446 == Dm_build_776 {
+func (dm_build_32 *dm_build_2) dm_build_31(dm_build_33 dm_build_408) bool {
+	var dm_build_34 = dm_build_32.dm_build_6.dmConnector.compress
+	if dm_build_33.dm_build_423() == Dm_build_315 || dm_build_34 == Dm_build_364 {
 		return false
 	}
 
-	if dm_build_446 == Dm_build_774 {
+	if dm_build_34 == Dm_build_362 {
 		return true
-	} else if dm_build_446 == Dm_build_775 {
-		return dm_build_444.dm_build_417.Dm_build_345(Dm_build_735) == 1
+	} else if dm_build_34 == Dm_build_363 {
+		return dm_build_32.dm_build_5.Dm_build_1549(Dm_build_323) == 1
 	}
 
 	return false
 }
 
-func (dm_build_448 *dm_build_414) dm_build_447(dm_build_449 dm_build_820) (err error) {
+func (dm_build_36 *dm_build_2) dm_build_35(dm_build_37 dm_build_408) (err error) {
 	defer func() {
 		if p := recover(); p != nil {
 			if _, ok := p.(string); ok {
@@ -123,61 +123,61 @@ func (dm_build_448 *dm_build_414) dm_build_447(dm_build_449 dm_build_820) (err e
 		}
 	}()
 
-	dm_build_451 := dm_build_449.dm_build_833()
+	dm_build_39 := dm_build_37.dm_build_421()
 
-	if dm_build_451 > 0 {
+	if dm_build_39 > 0 {
 
-		if dm_build_448.dm_build_439(dm_build_449) {
-			var retBytes, err = Compress(dm_build_448.dm_build_417, Dm_build_728, int(dm_build_451), int(dm_build_448.dm_build_418.dmConnector.compressID))
+		if dm_build_36.dm_build_27(dm_build_37) {
+			var retBytes, err = Compress(dm_build_36.dm_build_5, Dm_build_316, int(dm_build_39), int(dm_build_36.dm_build_6.dmConnector.compressID))
 			if err != nil {
 				return err
 			}
 
-			dm_build_448.dm_build_417.Dm_build_92(Dm_build_728)
+			dm_build_36.dm_build_5.Dm_build_1296(Dm_build_316)
 
-			dm_build_448.dm_build_417.Dm_build_133(dm_build_451)
+			dm_build_36.dm_build_5.Dm_build_1337(dm_build_39)
 
-			dm_build_448.dm_build_417.Dm_build_161(retBytes)
+			dm_build_36.dm_build_5.Dm_build_1365(retBytes)
 
-			dm_build_449.dm_build_834(int32(len(retBytes)) + ULINT_SIZE)
+			dm_build_37.dm_build_422(int32(len(retBytes)) + ULINT_SIZE)
 
-			dm_build_448.dm_build_417.Dm_build_265(Dm_build_735, 1)
+			dm_build_36.dm_build_5.Dm_build_1469(Dm_build_323, 1)
 		}
 
-		if dm_build_448.dm_build_421 {
-			dm_build_451 = dm_build_449.dm_build_833()
-			var retBytes = dm_build_448.dm_build_419.Encrypt(dm_build_448.dm_build_417.Dm_build_372(Dm_build_728, int(dm_build_451)), true)
+		if dm_build_36.dm_build_9 {
+			dm_build_39 = dm_build_37.dm_build_421()
+			var retBytes = dm_build_36.dm_build_7.Encrypt(dm_build_36.dm_build_5.Dm_build_1576(Dm_build_316, int(dm_build_39)), true)
 
-			dm_build_448.dm_build_417.Dm_build_92(Dm_build_728)
+			dm_build_36.dm_build_5.Dm_build_1296(Dm_build_316)
 
-			dm_build_448.dm_build_417.Dm_build_161(retBytes)
+			dm_build_36.dm_build_5.Dm_build_1365(retBytes)
 
-			dm_build_449.dm_build_834(int32(len(retBytes)))
+			dm_build_37.dm_build_422(int32(len(retBytes)))
 		}
 	}
 
-	if dm_build_448.dm_build_417.Dm_build_90() > Dm_build_700 {
+	if dm_build_36.dm_build_5.Dm_build_1294() > Dm_build_288 {
 		return ECGO_MSG_TOO_LONG.throw()
 	}
 
-	dm_build_449.dm_build_829()
-	if dm_build_448.dm_build_682(dm_build_449) {
-		if dm_build_448.dm_build_416 != nil {
-			dm_build_448.dm_build_417.Dm_build_95(0)
-			if _, err := dm_build_448.dm_build_417.Dm_build_114(dm_build_448.dm_build_416); err != nil {
+	dm_build_37.dm_build_417()
+	if dm_build_36.dm_build_270(dm_build_37) {
+		if dm_build_36.dm_build_4 != nil {
+			dm_build_36.dm_build_5.Dm_build_1299(0)
+			if _, err := dm_build_36.dm_build_5.Dm_build_1318(dm_build_36.dm_build_4); err != nil {
 				return err
 			}
 		}
 	} else {
-		dm_build_448.dm_build_417.Dm_build_95(0)
-		if _, err := dm_build_448.dm_build_417.Dm_build_114(dm_build_448.dm_build_415); err != nil {
+		dm_build_36.dm_build_5.Dm_build_1299(0)
+		if _, err := dm_build_36.dm_build_5.Dm_build_1318(dm_build_36.dm_build_3); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (dm_build_453 *dm_build_414) dm_build_452(dm_build_454 dm_build_820) (err error) {
+func (dm_build_41 *dm_build_2) dm_build_40(dm_build_42 dm_build_408) (err error) {
 	defer func() {
 		if p := recover(); p != nil {
 			if _, ok := p.(string); ok {
@@ -188,495 +188,495 @@ func (dm_build_453 *dm_build_414) dm_build_452(dm_build_454 dm_build_820) (err e
 		}
 	}()
 
-	dm_build_456 := int32(0)
-	if dm_build_453.dm_build_682(dm_build_454) {
-		if dm_build_453.dm_build_416 != nil {
-			dm_build_453.dm_build_417.Dm_build_92(0)
-			if _, err := dm_build_453.dm_build_417.Dm_build_108(dm_build_453.dm_build_416, Dm_build_728); err != nil {
+	dm_build_44 := int32(0)
+	if dm_build_41.dm_build_270(dm_build_42) {
+		if dm_build_41.dm_build_4 != nil {
+			dm_build_41.dm_build_5.Dm_build_1296(0)
+			if _, err := dm_build_41.dm_build_5.Dm_build_1312(dm_build_41.dm_build_4, Dm_build_316); err != nil {
 				return err
 			}
 
-			dm_build_456 = dm_build_454.dm_build_833()
-			if dm_build_456 > 0 {
-				if _, err := dm_build_453.dm_build_417.Dm_build_108(dm_build_453.dm_build_416, int(dm_build_456)); err != nil {
+			dm_build_44 = dm_build_42.dm_build_421()
+			if dm_build_44 > 0 {
+				if _, err := dm_build_41.dm_build_5.Dm_build_1312(dm_build_41.dm_build_4, int(dm_build_44)); err != nil {
 					return err
 				}
 			}
 		}
 	} else {
 
-		dm_build_453.dm_build_417.Dm_build_92(0)
-		if _, err := dm_build_453.dm_build_417.Dm_build_108(dm_build_453.dm_build_415, Dm_build_728); err != nil {
+		dm_build_41.dm_build_5.Dm_build_1296(0)
+		if _, err := dm_build_41.dm_build_5.Dm_build_1312(dm_build_41.dm_build_3, Dm_build_316); err != nil {
 			return err
 		}
-		dm_build_456 = dm_build_454.dm_build_833()
+		dm_build_44 = dm_build_42.dm_build_421()
 
-		if dm_build_456 > 0 {
-			if _, err := dm_build_453.dm_build_417.Dm_build_108(dm_build_453.dm_build_415, int(dm_build_456)); err != nil {
+		if dm_build_44 > 0 {
+			if _, err := dm_build_41.dm_build_5.Dm_build_1312(dm_build_41.dm_build_3, int(dm_build_44)); err != nil {
 				return err
 			}
 		}
 	}
 
-	dm_build_454.dm_build_830()
+	dm_build_42.dm_build_418()
 
-	dm_build_456 = dm_build_454.dm_build_833()
-	if dm_build_456 <= 0 {
+	dm_build_44 = dm_build_42.dm_build_421()
+	if dm_build_44 <= 0 {
 		return nil
 	}
 
-	if dm_build_453.dm_build_421 {
-		ebytes := dm_build_453.dm_build_417.Dm_build_372(Dm_build_728, int(dm_build_456))
-		bytes, err := dm_build_453.dm_build_419.Decrypt(ebytes, true)
+	if dm_build_41.dm_build_9 {
+		ebytes := dm_build_41.dm_build_5.Dm_build_1576(Dm_build_316, int(dm_build_44))
+		bytes, err := dm_build_41.dm_build_7.Decrypt(ebytes, true)
 		if err != nil {
 			return err
 		}
-		dm_build_453.dm_build_417.Dm_build_92(Dm_build_728)
-		dm_build_453.dm_build_417.Dm_build_161(bytes)
-		dm_build_454.dm_build_834(int32(len(bytes)))
+		dm_build_41.dm_build_5.Dm_build_1296(Dm_build_316)
+		dm_build_41.dm_build_5.Dm_build_1365(bytes)
+		dm_build_42.dm_build_422(int32(len(bytes)))
 	}
 
-	if dm_build_453.dm_build_443(dm_build_454) {
+	if dm_build_41.dm_build_31(dm_build_42) {
 
-		dm_build_456 = dm_build_454.dm_build_833()
-		cbytes := dm_build_453.dm_build_417.Dm_build_372(Dm_build_728+ULINT_SIZE, int(dm_build_456-ULINT_SIZE))
-		bytes, err := UnCompress(cbytes, int(dm_build_453.dm_build_418.dmConnector.compressID))
+		dm_build_44 = dm_build_42.dm_build_421()
+		cbytes := dm_build_41.dm_build_5.Dm_build_1576(Dm_build_316+ULINT_SIZE, int(dm_build_44-ULINT_SIZE))
+		bytes, err := UnCompress(cbytes, int(dm_build_41.dm_build_6.dmConnector.compressID))
 		if err != nil {
 			return err
 		}
-		dm_build_453.dm_build_417.Dm_build_92(Dm_build_728)
-		dm_build_453.dm_build_417.Dm_build_161(bytes)
-		dm_build_454.dm_build_834(int32(len(bytes)))
+		dm_build_41.dm_build_5.Dm_build_1296(Dm_build_316)
+		dm_build_41.dm_build_5.Dm_build_1365(bytes)
+		dm_build_42.dm_build_422(int32(len(bytes)))
 	}
 	return nil
 }
 
-func (dm_build_458 *dm_build_414) dm_build_457(dm_build_459 dm_build_820) (dm_build_460 interface{}, dm_build_461 error) {
-	if dm_build_458.dm_build_425 {
+func (dm_build_46 *dm_build_2) dm_build_45(dm_build_47 dm_build_408) (dm_build_48 interface{}, dm_build_49 error) {
+	if dm_build_46.dm_build_13 {
 		return nil, ECGO_CONNECTION_CLOSED.throw()
 	}
-	dm_build_462 := dm_build_458.dm_build_418
-	dm_build_462.mu.Lock()
-	defer dm_build_462.mu.Unlock()
-	dm_build_461 = dm_build_459.dm_build_824(dm_build_459)
-	if dm_build_461 != nil {
-		return nil, dm_build_461
+	dm_build_50 := dm_build_46.dm_build_6
+	dm_build_50.mu.Lock()
+	defer dm_build_50.mu.Unlock()
+	dm_build_49 = dm_build_47.dm_build_412(dm_build_47)
+	if dm_build_49 != nil {
+		return nil, dm_build_49
 	}
 
-	dm_build_461 = dm_build_458.dm_build_447(dm_build_459)
-	if dm_build_461 != nil {
-		return nil, dm_build_461
+	dm_build_49 = dm_build_46.dm_build_35(dm_build_47)
+	if dm_build_49 != nil {
+		return nil, dm_build_49
 	}
 
-	dm_build_461 = dm_build_458.dm_build_452(dm_build_459)
-	if dm_build_461 != nil {
-		return nil, dm_build_461
+	dm_build_49 = dm_build_46.dm_build_40(dm_build_47)
+	if dm_build_49 != nil {
+		return nil, dm_build_49
 	}
 
-	return dm_build_459.dm_build_828(dm_build_459)
+	return dm_build_47.dm_build_416(dm_build_47)
 }
 
-func (dm_build_464 *dm_build_414) dm_build_463() (*dm_build_1277, error) {
+func (dm_build_52 *dm_build_2) dm_build_51() (*dm_build_865, error) {
 
-	Dm_build_465 := dm_build_1283(dm_build_464)
-	_, dm_build_466 := dm_build_464.dm_build_457(Dm_build_465)
-	if dm_build_466 != nil {
-		return nil, dm_build_466
+	Dm_build_53 := dm_build_871(dm_build_52)
+	_, dm_build_54 := dm_build_52.dm_build_45(Dm_build_53)
+	if dm_build_54 != nil {
+		return nil, dm_build_54
 	}
 
-	return Dm_build_465, nil
+	return Dm_build_53, nil
 }
 
-func (dm_build_468 *dm_build_414) dm_build_467() error {
+func (dm_build_56 *dm_build_2) dm_build_55() error {
 
-	dm_build_469 := dm_build_1144(dm_build_468)
-	_, dm_build_470 := dm_build_468.dm_build_457(dm_build_469)
-	if dm_build_470 != nil {
-		return dm_build_470
+	dm_build_57 := dm_build_732(dm_build_56)
+	_, dm_build_58 := dm_build_56.dm_build_45(dm_build_57)
+	if dm_build_58 != nil {
+		return dm_build_58
 	}
 
 	return nil
 }
 
-func (dm_build_472 *dm_build_414) dm_build_471() error {
+func (dm_build_60 *dm_build_2) dm_build_59() error {
 
-	var dm_build_473 *dm_build_1277
+	var dm_build_61 *dm_build_865
 	var err error
-	if dm_build_473, err = dm_build_472.dm_build_463(); err != nil {
+	if dm_build_61, err = dm_build_60.dm_build_51(); err != nil {
 		return err
 	}
 
-	if dm_build_472.dm_build_418.sslEncrypt == 2 {
-		if err = dm_build_472.dm_build_678(false); err != nil {
+	if dm_build_60.dm_build_6.sslEncrypt == 2 {
+		if err = dm_build_60.dm_build_266(false); err != nil {
 			return ECGO_INIT_SSL_FAILED.addDetail("\n" + err.Error()).throw()
 		}
-	} else if dm_build_472.dm_build_418.sslEncrypt == 1 {
-		if err = dm_build_472.dm_build_678(true); err != nil {
+	} else if dm_build_60.dm_build_6.sslEncrypt == 1 {
+		if err = dm_build_60.dm_build_266(true); err != nil {
 			return ECGO_INIT_SSL_FAILED.addDetail("\n" + err.Error()).throw()
 		}
 	}
 
-	if dm_build_472.dm_build_421 || dm_build_472.dm_build_420 {
-		k, err := dm_build_472.dm_build_668()
+	if dm_build_60.dm_build_9 || dm_build_60.dm_build_8 {
+		k, err := dm_build_60.dm_build_256()
 		if err != nil {
 			return err
 		}
-		sessionKey := security.ComputeSessionKey(k, dm_build_473.Dm_build_1281)
-		encryptType := dm_build_473.dm_build_1279
-		hashType := int(dm_build_473.Dm_build_1280)
+		sessionKey := security.ComputeSessionKey(k, dm_build_61.Dm_build_869)
+		encryptType := dm_build_61.dm_build_867
+		hashType := int(dm_build_61.Dm_build_868)
 		if encryptType == -1 {
 			encryptType = security.DES_CFB
 		}
 		if hashType == -1 {
 			hashType = security.MD5
 		}
-		err = dm_build_472.dm_build_671(encryptType, sessionKey, dm_build_472.dm_build_418.dmConnector.cipherPath, hashType)
+		err = dm_build_60.dm_build_259(encryptType, sessionKey, dm_build_60.dm_build_6.dmConnector.cipherPath, hashType)
 		if err != nil {
 			return err
 		}
 	}
 
-	if err := dm_build_472.dm_build_467(); err != nil {
+	if err := dm_build_60.dm_build_55(); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (dm_build_476 *dm_build_414) Dm_build_475(dm_build_477 *DmStatement) error {
-	dm_build_478 := dm_build_1306(dm_build_476, dm_build_477)
-	_, dm_build_479 := dm_build_476.dm_build_457(dm_build_478)
-	if dm_build_479 != nil {
-		return dm_build_479
+func (dm_build_64 *dm_build_2) Dm_build_63(dm_build_65 *DmStatement) error {
+	dm_build_66 := dm_build_894(dm_build_64, dm_build_65)
+	_, dm_build_67 := dm_build_64.dm_build_45(dm_build_66)
+	if dm_build_67 != nil {
+		return dm_build_67
 	}
 
 	return nil
 }
 
-func (dm_build_481 *dm_build_414) Dm_build_480(dm_build_482 int32) error {
-	dm_build_483 := dm_build_1316(dm_build_481, dm_build_482)
-	_, dm_build_484 := dm_build_481.dm_build_457(dm_build_483)
-	if dm_build_484 != nil {
-		return dm_build_484
+func (dm_build_69 *dm_build_2) Dm_build_68(dm_build_70 int32) error {
+	dm_build_71 := dm_build_904(dm_build_69, dm_build_70)
+	_, dm_build_72 := dm_build_69.dm_build_45(dm_build_71)
+	if dm_build_72 != nil {
+		return dm_build_72
 	}
 
 	return nil
 }
 
-func (dm_build_486 *dm_build_414) Dm_build_485(dm_build_487 *DmStatement, dm_build_488 bool, dm_build_489 int16) (*execRetInfo, error) {
-	dm_build_490 := dm_build_1183(dm_build_486, dm_build_487, dm_build_488, dm_build_489)
-	dm_build_491, dm_build_492 := dm_build_486.dm_build_457(dm_build_490)
-	if dm_build_492 != nil {
-		return nil, dm_build_492
+func (dm_build_74 *dm_build_2) Dm_build_73(dm_build_75 *DmStatement, dm_build_76 bool, dm_build_77 int16) (*execRetInfo, error) {
+	dm_build_78 := dm_build_771(dm_build_74, dm_build_75, dm_build_76, dm_build_77)
+	dm_build_79, dm_build_80 := dm_build_74.dm_build_45(dm_build_78)
+	if dm_build_80 != nil {
+		return nil, dm_build_80
 	}
-	return dm_build_491.(*execRetInfo), nil
+	return dm_build_79.(*execRetInfo), nil
 }
 
-func (dm_build_494 *dm_build_414) Dm_build_493(dm_build_495 *DmStatement, dm_build_496 int16) (*execRetInfo, error) {
-	return dm_build_494.Dm_build_485(dm_build_495, false, Dm_build_780)
+func (dm_build_82 *dm_build_2) Dm_build_81(dm_build_83 *DmStatement, dm_build_84 int16) (*execRetInfo, error) {
+	return dm_build_82.Dm_build_73(dm_build_83, false, Dm_build_368)
 }
 
-func (dm_build_498 *dm_build_414) Dm_build_497(dm_build_499 *DmStatement, dm_build_500 []OptParameter) (*execRetInfo, error) {
-	dm_build_501, dm_build_502 := dm_build_498.dm_build_457(dm_build_923(dm_build_498, dm_build_499, dm_build_500))
-	if dm_build_502 != nil {
-		return nil, dm_build_502
+func (dm_build_86 *dm_build_2) Dm_build_85(dm_build_87 *DmStatement, dm_build_88 []OptParameter) (*execRetInfo, error) {
+	dm_build_89, dm_build_90 := dm_build_86.dm_build_45(dm_build_511(dm_build_86, dm_build_87, dm_build_88))
+	if dm_build_90 != nil {
+		return nil, dm_build_90
 	}
 
-	return dm_build_501.(*execRetInfo), nil
+	return dm_build_89.(*execRetInfo), nil
 }
 
-func (dm_build_504 *dm_build_414) Dm_build_503(dm_build_505 *DmStatement, dm_build_506 int16) (*execRetInfo, error) {
-	return dm_build_504.Dm_build_485(dm_build_505, true, dm_build_506)
+func (dm_build_92 *dm_build_2) Dm_build_91(dm_build_93 *DmStatement, dm_build_94 int16) (*execRetInfo, error) {
+	return dm_build_92.Dm_build_73(dm_build_93, true, dm_build_94)
 }
 
-func (dm_build_508 *dm_build_414) Dm_build_507(dm_build_509 *DmStatement, dm_build_510 [][]interface{}) (*execRetInfo, error) {
-	dm_build_511 := dm_build_955(dm_build_508, dm_build_509, dm_build_510)
-	dm_build_512, dm_build_513 := dm_build_508.dm_build_457(dm_build_511)
-	if dm_build_513 != nil {
-		return nil, dm_build_513
+func (dm_build_96 *dm_build_2) Dm_build_95(dm_build_97 *DmStatement, dm_build_98 [][]interface{}) (*execRetInfo, error) {
+	dm_build_99 := dm_build_543(dm_build_96, dm_build_97, dm_build_98)
+	dm_build_100, dm_build_101 := dm_build_96.dm_build_45(dm_build_99)
+	if dm_build_101 != nil {
+		return nil, dm_build_101
 	}
-	return dm_build_512.(*execRetInfo), nil
+	return dm_build_100.(*execRetInfo), nil
 }
 
-func (dm_build_515 *dm_build_414) Dm_build_514(dm_build_516 *DmStatement, dm_build_517 [][]interface{}, dm_build_518 bool) (*execRetInfo, error) {
-	var dm_build_519, dm_build_520 = 0, 0
-	var dm_build_521 = len(dm_build_517)
-	var dm_build_522 [][]interface{}
-	var dm_build_523 = NewExceInfo()
-	dm_build_523.updateCounts = make([]int64, dm_build_521)
-	var dm_build_524 = false
-	for dm_build_519 < dm_build_521 {
-		for dm_build_520 = dm_build_519; dm_build_520 < dm_build_521; dm_build_520++ {
-			paramData := dm_build_517[dm_build_520]
-			bindData := make([]interface{}, dm_build_516.paramCount)
-			dm_build_524 = false
-			for icol := 0; icol < int(dm_build_516.paramCount); icol++ {
-				if dm_build_516.bindParams[icol].ioType == IO_TYPE_OUT {
+func (dm_build_103 *dm_build_2) Dm_build_102(dm_build_104 *DmStatement, dm_build_105 [][]interface{}, dm_build_106 bool) (*execRetInfo, error) {
+	var dm_build_107, dm_build_108 = 0, 0
+	var dm_build_109 = len(dm_build_105)
+	var dm_build_110 [][]interface{}
+	var dm_build_111 = NewExceInfo()
+	dm_build_111.updateCounts = make([]int64, dm_build_109)
+	var dm_build_112 = false
+	for dm_build_107 < dm_build_109 {
+		for dm_build_108 = dm_build_107; dm_build_108 < dm_build_109; dm_build_108++ {
+			paramData := dm_build_105[dm_build_108]
+			bindData := make([]interface{}, dm_build_104.paramCount)
+			dm_build_112 = false
+			for icol := 0; icol < int(dm_build_104.paramCount); icol++ {
+				if dm_build_104.bindParams[icol].ioType == IO_TYPE_OUT {
 					continue
 				}
-				if dm_build_515.dm_build_651(bindData, paramData, icol) {
-					dm_build_524 = true
+				if dm_build_103.dm_build_239(bindData, paramData, icol) {
+					dm_build_112 = true
 					break
 				}
 			}
 
-			if dm_build_524 {
+			if dm_build_112 {
 				break
 			}
-			dm_build_522 = append(dm_build_522, bindData)
+			dm_build_110 = append(dm_build_110, bindData)
 		}
 
-		if dm_build_520 != dm_build_519 {
-			tmpExecInfo, err := dm_build_515.Dm_build_507(dm_build_516, dm_build_522)
+		if dm_build_108 != dm_build_107 {
+			tmpExecInfo, err := dm_build_103.Dm_build_95(dm_build_104, dm_build_110)
 			if err != nil {
 				return nil, err
 			}
-			dm_build_522 = dm_build_522[0:0]
-			dm_build_523.union(tmpExecInfo, dm_build_519, dm_build_520-dm_build_519)
+			dm_build_110 = dm_build_110[0:0]
+			dm_build_111.union(tmpExecInfo, dm_build_107, dm_build_108-dm_build_107)
 		}
 
-		if dm_build_520 < dm_build_521 {
-			tmpExecInfo, err := dm_build_515.Dm_build_525(dm_build_516, dm_build_517[dm_build_520], dm_build_518)
+		if dm_build_108 < dm_build_109 {
+			tmpExecInfo, err := dm_build_103.Dm_build_113(dm_build_104, dm_build_105[dm_build_108], dm_build_106)
 			if err != nil {
 				return nil, err
 			}
 
-			dm_build_518 = true
-			dm_build_523.union(tmpExecInfo, dm_build_520, 1)
+			dm_build_106 = true
+			dm_build_111.union(tmpExecInfo, dm_build_108, 1)
 		}
 
-		dm_build_519 = dm_build_520 + 1
+		dm_build_107 = dm_build_108 + 1
 	}
-	for _, i := range dm_build_523.updateCounts {
+	for _, i := range dm_build_111.updateCounts {
 		if i > 0 {
-			dm_build_523.updateCount += i
+			dm_build_111.updateCount += i
 		}
 	}
-	return dm_build_523, nil
+	return dm_build_111, nil
 }
 
-func (dm_build_526 *dm_build_414) Dm_build_525(dm_build_527 *DmStatement, dm_build_528 []interface{}, dm_build_529 bool) (*execRetInfo, error) {
+func (dm_build_114 *dm_build_2) Dm_build_113(dm_build_115 *DmStatement, dm_build_116 []interface{}, dm_build_117 bool) (*execRetInfo, error) {
 
-	var dm_build_530 = make([]interface{}, dm_build_527.paramCount)
-	for icol := 0; icol < int(dm_build_527.paramCount); icol++ {
-		if dm_build_527.bindParams[icol].ioType == IO_TYPE_OUT {
+	var dm_build_118 = make([]interface{}, dm_build_115.paramCount)
+	for icol := 0; icol < int(dm_build_115.paramCount); icol++ {
+		if dm_build_115.bindParams[icol].ioType == IO_TYPE_OUT {
 			continue
 		}
-		if dm_build_526.dm_build_651(dm_build_530, dm_build_528, icol) {
+		if dm_build_114.dm_build_239(dm_build_118, dm_build_116, icol) {
 
-			if !dm_build_529 {
-				preExecute := dm_build_1172(dm_build_526, dm_build_527, dm_build_527.bindParams)
-				dm_build_526.dm_build_457(preExecute)
-				dm_build_529 = true
+			if !dm_build_117 {
+				preExecute := dm_build_760(dm_build_114, dm_build_115, dm_build_115.bindParams)
+				dm_build_114.dm_build_45(preExecute)
+				dm_build_117 = true
 			}
 
-			dm_build_526.dm_build_657(dm_build_527, dm_build_527.bindParams[icol], icol, dm_build_528[icol].(iOffRowBinder))
-			dm_build_530[icol] = ParamDataEnum_OFF_ROW
+			dm_build_114.dm_build_245(dm_build_115, dm_build_115.bindParams[icol], icol, dm_build_116[icol].(iOffRowBinder))
+			dm_build_118[icol] = ParamDataEnum_OFF_ROW
 		}
 	}
 
-	var dm_build_531 = make([][]interface{}, 1, 1)
-	dm_build_531[0] = dm_build_530
+	var dm_build_119 = make([][]interface{}, 1, 1)
+	dm_build_119[0] = dm_build_118
 
-	dm_build_532 := dm_build_955(dm_build_526, dm_build_527, dm_build_531)
-	dm_build_533, dm_build_534 := dm_build_526.dm_build_457(dm_build_532)
-	if dm_build_534 != nil {
-		return nil, dm_build_534
+	dm_build_120 := dm_build_543(dm_build_114, dm_build_115, dm_build_119)
+	dm_build_121, dm_build_122 := dm_build_114.dm_build_45(dm_build_120)
+	if dm_build_122 != nil {
+		return nil, dm_build_122
 	}
-	return dm_build_533.(*execRetInfo), nil
+	return dm_build_121.(*execRetInfo), nil
 }
 
-func (dm_build_536 *dm_build_414) Dm_build_535(dm_build_537 *DmStatement, dm_build_538 int16) (*execRetInfo, error) {
-	dm_build_539 := dm_build_1159(dm_build_536, dm_build_537, dm_build_538)
+func (dm_build_124 *dm_build_2) Dm_build_123(dm_build_125 *DmStatement, dm_build_126 int16) (*execRetInfo, error) {
+	dm_build_127 := dm_build_747(dm_build_124, dm_build_125, dm_build_126)
 
-	dm_build_540, dm_build_541 := dm_build_536.dm_build_457(dm_build_539)
-	if dm_build_541 != nil {
-		return nil, dm_build_541
+	dm_build_128, dm_build_129 := dm_build_124.dm_build_45(dm_build_127)
+	if dm_build_129 != nil {
+		return nil, dm_build_129
 	}
-	return dm_build_540.(*execRetInfo), nil
+	return dm_build_128.(*execRetInfo), nil
 }
 
-func (dm_build_543 *dm_build_414) Dm_build_542(dm_build_544 *innerRows, dm_build_545 int64) (*execRetInfo, error) {
-	dm_build_546 := dm_build_1062(dm_build_543, dm_build_544, dm_build_545, INT64_MAX)
-	dm_build_547, dm_build_548 := dm_build_543.dm_build_457(dm_build_546)
-	if dm_build_548 != nil {
-		return nil, dm_build_548
+func (dm_build_131 *dm_build_2) Dm_build_130(dm_build_132 *innerRows, dm_build_133 int64) (*execRetInfo, error) {
+	dm_build_134 := dm_build_650(dm_build_131, dm_build_132, dm_build_133, INT64_MAX)
+	dm_build_135, dm_build_136 := dm_build_131.dm_build_45(dm_build_134)
+	if dm_build_136 != nil {
+		return nil, dm_build_136
 	}
-	return dm_build_547.(*execRetInfo), nil
+	return dm_build_135.(*execRetInfo), nil
 }
 
-func (dm_build_550 *dm_build_414) Commit() error {
-	dm_build_551 := dm_build_908(dm_build_550)
-	_, dm_build_552 := dm_build_550.dm_build_457(dm_build_551)
-	if dm_build_552 != nil {
-		return dm_build_552
-	}
-
-	return nil
-}
-
-func (dm_build_554 *dm_build_414) Rollback() error {
-	dm_build_555 := dm_build_1221(dm_build_554)
-	_, dm_build_556 := dm_build_554.dm_build_457(dm_build_555)
-	if dm_build_556 != nil {
-		return dm_build_556
+func (dm_build_138 *dm_build_2) Commit() error {
+	dm_build_139 := dm_build_496(dm_build_138)
+	_, dm_build_140 := dm_build_138.dm_build_45(dm_build_139)
+	if dm_build_140 != nil {
+		return dm_build_140
 	}
 
 	return nil
 }
 
-func (dm_build_558 *dm_build_414) Dm_build_557(dm_build_559 *DmConnection) error {
-	dm_build_560 := dm_build_1226(dm_build_558, dm_build_559.IsoLevel)
-	_, dm_build_561 := dm_build_558.dm_build_457(dm_build_560)
-	if dm_build_561 != nil {
-		return dm_build_561
+func (dm_build_142 *dm_build_2) Rollback() error {
+	dm_build_143 := dm_build_809(dm_build_142)
+	_, dm_build_144 := dm_build_142.dm_build_45(dm_build_143)
+	if dm_build_144 != nil {
+		return dm_build_144
 	}
 
 	return nil
 }
 
-func (dm_build_563 *dm_build_414) Dm_build_562(dm_build_564 *DmStatement, dm_build_565 string) error {
-	dm_build_566 := dm_build_913(dm_build_563, dm_build_564, dm_build_565)
-	_, dm_build_567 := dm_build_563.dm_build_457(dm_build_566)
-	if dm_build_567 != nil {
-		return dm_build_567
+func (dm_build_146 *dm_build_2) Dm_build_145(dm_build_147 *DmConnection) error {
+	dm_build_148 := dm_build_814(dm_build_146, dm_build_147.IsoLevel)
+	_, dm_build_149 := dm_build_146.dm_build_45(dm_build_148)
+	if dm_build_149 != nil {
+		return dm_build_149
 	}
 
 	return nil
 }
 
-func (dm_build_569 *dm_build_414) Dm_build_568(dm_build_570 []uint32) ([]int64, error) {
-	dm_build_571 := dm_build_1324(dm_build_569, dm_build_570)
-	dm_build_572, dm_build_573 := dm_build_569.dm_build_457(dm_build_571)
-	if dm_build_573 != nil {
-		return nil, dm_build_573
+func (dm_build_151 *dm_build_2) Dm_build_150(dm_build_152 *DmStatement, dm_build_153 string) error {
+	dm_build_154 := dm_build_501(dm_build_151, dm_build_152, dm_build_153)
+	_, dm_build_155 := dm_build_151.dm_build_45(dm_build_154)
+	if dm_build_155 != nil {
+		return dm_build_155
 	}
-	return dm_build_572.([]int64), nil
+
+	return nil
 }
 
-func (dm_build_575 *dm_build_414) Close() error {
-	if dm_build_575.dm_build_425 {
+func (dm_build_157 *dm_build_2) Dm_build_156(dm_build_158 []uint32) ([]int64, error) {
+	dm_build_159 := dm_build_912(dm_build_157, dm_build_158)
+	dm_build_160, dm_build_161 := dm_build_157.dm_build_45(dm_build_159)
+	if dm_build_161 != nil {
+		return nil, dm_build_161
+	}
+	return dm_build_160.([]int64), nil
+}
+
+func (dm_build_163 *dm_build_2) Close() error {
+	if dm_build_163.dm_build_13 {
 		return nil
 	}
 
-	dm_build_576 := dm_build_575.dm_build_415.Close()
-	if dm_build_576 != nil {
-		return dm_build_576
+	dm_build_164 := dm_build_163.dm_build_3.Close()
+	if dm_build_164 != nil {
+		return dm_build_164
 	}
 
-	dm_build_575.dm_build_418 = nil
-	dm_build_575.dm_build_425 = true
+	dm_build_163.dm_build_6 = nil
+	dm_build_163.dm_build_13 = true
 	return nil
 }
 
-func (dm_build_578 *dm_build_414) dm_build_577(dm_build_579 *lob) (int64, error) {
-	dm_build_580 := dm_build_1095(dm_build_578, dm_build_579)
-	dm_build_581, dm_build_582 := dm_build_578.dm_build_457(dm_build_580)
-	if dm_build_582 != nil {
-		return 0, dm_build_582
+func (dm_build_166 *dm_build_2) dm_build_165(dm_build_167 *lob) (int64, error) {
+	dm_build_168 := dm_build_683(dm_build_166, dm_build_167)
+	dm_build_169, dm_build_170 := dm_build_166.dm_build_45(dm_build_168)
+	if dm_build_170 != nil {
+		return 0, dm_build_170
 	}
-	return dm_build_581.(int64), nil
+	return dm_build_169.(int64), nil
 }
 
-func (dm_build_584 *dm_build_414) dm_build_583(dm_build_585 *lob, dm_build_586 int32, dm_build_587 int32) (*lobRetInfo, error) {
-	dm_build_588 := dm_build_1080(dm_build_584, dm_build_585, int(dm_build_586), int(dm_build_587))
-	dm_build_589, dm_build_590 := dm_build_584.dm_build_457(dm_build_588)
-	if dm_build_590 != nil {
-		return nil, dm_build_590
+func (dm_build_172 *dm_build_2) dm_build_171(dm_build_173 *lob, dm_build_174 int32, dm_build_175 int32) (*lobRetInfo, error) {
+	dm_build_176 := dm_build_668(dm_build_172, dm_build_173, int(dm_build_174), int(dm_build_175))
+	dm_build_177, dm_build_178 := dm_build_172.dm_build_45(dm_build_176)
+	if dm_build_178 != nil {
+		return nil, dm_build_178
 	}
-	return dm_build_589.(*lobRetInfo), nil
+	return dm_build_177.(*lobRetInfo), nil
 }
 
-func (dm_build_592 *dm_build_414) dm_build_591(dm_build_593 *DmBlob, dm_build_594 int32, dm_build_595 int32) ([]byte, error) {
-	var dm_build_596 = make([]byte, dm_build_595)
-	var dm_build_597 int32 = 0
-	var dm_build_598 int32 = 0
-	var dm_build_599 *lobRetInfo
-	var dm_build_600 []byte
-	var dm_build_601 error
-	for dm_build_597 < dm_build_595 {
-		dm_build_598 = dm_build_595 - dm_build_597
-		if dm_build_598 > Dm_build_813 {
-			dm_build_598 = Dm_build_813
+func (dm_build_180 *dm_build_2) dm_build_179(dm_build_181 *DmBlob, dm_build_182 int32, dm_build_183 int32) ([]byte, error) {
+	var dm_build_184 = make([]byte, dm_build_183)
+	var dm_build_185 int32 = 0
+	var dm_build_186 int32 = 0
+	var dm_build_187 *lobRetInfo
+	var dm_build_188 []byte
+	var dm_build_189 error
+	for dm_build_185 < dm_build_183 {
+		dm_build_186 = dm_build_183 - dm_build_185
+		if dm_build_186 > Dm_build_401 {
+			dm_build_186 = Dm_build_401
 		}
-		dm_build_599, dm_build_601 = dm_build_592.dm_build_583(&dm_build_593.lob, dm_build_594+dm_build_597, dm_build_598)
-		if dm_build_601 != nil {
-			return nil, dm_build_601
+		dm_build_187, dm_build_189 = dm_build_180.dm_build_171(&dm_build_181.lob, dm_build_182+dm_build_185, dm_build_186)
+		if dm_build_189 != nil {
+			return nil, dm_build_189
 		}
-		dm_build_600 = dm_build_599.data
-		if dm_build_600 == nil || len(dm_build_600) == 0 {
+		dm_build_188 = dm_build_187.data
+		if dm_build_188 == nil || len(dm_build_188) == 0 {
 			break
 		}
-		Dm_build_1335.Dm_build_1391(dm_build_596, int(dm_build_597), dm_build_600, 0, len(dm_build_600))
-		dm_build_597 += int32(len(dm_build_600))
-		if dm_build_593.readOver {
+		Dm_build_923.Dm_build_979(dm_build_184, int(dm_build_185), dm_build_188, 0, len(dm_build_188))
+		dm_build_185 += int32(len(dm_build_188))
+		if dm_build_181.readOver {
 			break
 		}
 	}
-	return dm_build_596, nil
+	return dm_build_184, nil
 }
 
-func (dm_build_603 *dm_build_414) dm_build_602(dm_build_604 *DmClob, dm_build_605 int32, dm_build_606 int32) (string, error) {
-	var dm_build_607 bytes.Buffer
-	var dm_build_608 int32 = 0
-	var dm_build_609 int32 = 0
-	var dm_build_610 *lobRetInfo
-	var dm_build_611 []byte
-	var dm_build_612 string
-	var dm_build_613 error
-	for dm_build_608 < dm_build_606 {
-		dm_build_609 = dm_build_606 - dm_build_608
-		if dm_build_609 > Dm_build_813/2 {
-			dm_build_609 = Dm_build_813 / 2
+func (dm_build_191 *dm_build_2) dm_build_190(dm_build_192 *DmClob, dm_build_193 int32, dm_build_194 int32) (string, error) {
+	var dm_build_195 bytes.Buffer
+	var dm_build_196 int32 = 0
+	var dm_build_197 int32 = 0
+	var dm_build_198 *lobRetInfo
+	var dm_build_199 []byte
+	var dm_build_200 string
+	var dm_build_201 error
+	for dm_build_196 < dm_build_194 {
+		dm_build_197 = dm_build_194 - dm_build_196
+		if dm_build_197 > Dm_build_401/2 {
+			dm_build_197 = Dm_build_401 / 2
 		}
-		dm_build_610, dm_build_613 = dm_build_603.dm_build_583(&dm_build_604.lob, dm_build_605+dm_build_608, dm_build_609)
-		if dm_build_613 != nil {
-			return "", dm_build_613
+		dm_build_198, dm_build_201 = dm_build_191.dm_build_171(&dm_build_192.lob, dm_build_193+dm_build_196, dm_build_197)
+		if dm_build_201 != nil {
+			return "", dm_build_201
 		}
-		dm_build_611 = dm_build_610.data
-		if dm_build_611 == nil || len(dm_build_611) == 0 {
+		dm_build_199 = dm_build_198.data
+		if dm_build_199 == nil || len(dm_build_199) == 0 {
 			break
 		}
-		dm_build_612 = Dm_build_1335.Dm_build_1492(dm_build_611, 0, len(dm_build_611), dm_build_604.serverEncoding, dm_build_603.dm_build_418)
+		dm_build_200 = Dm_build_923.Dm_build_1080(dm_build_199, 0, len(dm_build_199), dm_build_192.serverEncoding, dm_build_191.dm_build_6)
 
-		dm_build_607.WriteString(dm_build_612)
-		var strLen = dm_build_610.charLen
+		dm_build_195.WriteString(dm_build_200)
+		var strLen = dm_build_198.charLen
 		if strLen == -1 {
-			strLen = int64(utf8.RuneCountInString(dm_build_612))
+			strLen = int64(utf8.RuneCountInString(dm_build_200))
 		}
-		dm_build_608 += int32(strLen)
-		if dm_build_604.readOver {
+		dm_build_196 += int32(strLen)
+		if dm_build_192.readOver {
 			break
 		}
 	}
-	return dm_build_607.String(), nil
+	return dm_build_195.String(), nil
 }
 
-func (dm_build_615 *dm_build_414) dm_build_614(dm_build_616 *DmClob, dm_build_617 int, dm_build_618 string, dm_build_619 string) (int, error) {
-	var dm_build_620 = Dm_build_1335.Dm_build_1551(dm_build_618, dm_build_619, dm_build_615.dm_build_418)
-	var dm_build_621 = 0
-	var dm_build_622 = len(dm_build_620)
-	var dm_build_623 = 0
-	var dm_build_624 = 0
-	var dm_build_625 = 0
-	var dm_build_626 = dm_build_622/Dm_build_812 + 1
-	var dm_build_627 byte = 0
-	var dm_build_628 byte = 0x01
-	var dm_build_629 byte = 0x02
-	for i := 0; i < dm_build_626; i++ {
-		dm_build_627 = 0
+func (dm_build_203 *dm_build_2) dm_build_202(dm_build_204 *DmClob, dm_build_205 int, dm_build_206 string, dm_build_207 string) (int, error) {
+	var dm_build_208 = Dm_build_923.Dm_build_1139(dm_build_206, dm_build_207, dm_build_203.dm_build_6)
+	var dm_build_209 = 0
+	var dm_build_210 = len(dm_build_208)
+	var dm_build_211 = 0
+	var dm_build_212 = 0
+	var dm_build_213 = 0
+	var dm_build_214 = dm_build_210/Dm_build_400 + 1
+	var dm_build_215 byte = 0
+	var dm_build_216 byte = 0x01
+	var dm_build_217 byte = 0x02
+	for i := 0; i < dm_build_214; i++ {
+		dm_build_215 = 0
 		if i == 0 {
-			dm_build_627 |= dm_build_628
+			dm_build_215 |= dm_build_216
 		}
-		if i == dm_build_626-1 {
-			dm_build_627 |= dm_build_629
+		if i == dm_build_214-1 {
+			dm_build_215 |= dm_build_217
 		}
-		dm_build_625 = dm_build_622 - dm_build_624
-		if dm_build_625 > Dm_build_812 {
-			dm_build_625 = Dm_build_812
+		dm_build_213 = dm_build_210 - dm_build_212
+		if dm_build_213 > Dm_build_400 {
+			dm_build_213 = Dm_build_400
 		}
 
-		setLobData := dm_build_1240(dm_build_615, &dm_build_616.lob, dm_build_627, dm_build_617, dm_build_620, dm_build_621, dm_build_625)
-		ret, err := dm_build_615.dm_build_457(setLobData)
+		setLobData := dm_build_828(dm_build_203, &dm_build_204.lob, dm_build_215, dm_build_205, dm_build_208, dm_build_209, dm_build_213)
+		ret, err := dm_build_203.dm_build_45(setLobData)
 		if err != nil {
 			return 0, err
 		}
@@ -685,106 +685,106 @@ func (dm_build_615 *dm_build_414) dm_build_614(dm_build_616 *DmClob, dm_build_61
 			return -1, err
 		}
 		if tmp <= 0 {
-			return dm_build_623, nil
+			return dm_build_211, nil
 		} else {
-			dm_build_617 += int(tmp)
-			dm_build_623 += int(tmp)
-			dm_build_624 += dm_build_625
-			dm_build_621 += dm_build_625
+			dm_build_205 += int(tmp)
+			dm_build_211 += int(tmp)
+			dm_build_212 += dm_build_213
+			dm_build_209 += dm_build_213
 		}
 	}
-	return dm_build_623, nil
+	return dm_build_211, nil
 }
 
-func (dm_build_631 *dm_build_414) dm_build_630(dm_build_632 *DmBlob, dm_build_633 int, dm_build_634 []byte) (int, error) {
-	var dm_build_635 = 0
-	var dm_build_636 = len(dm_build_634)
-	var dm_build_637 = 0
-	var dm_build_638 = 0
-	var dm_build_639 = 0
-	var dm_build_640 = dm_build_636/Dm_build_812 + 1
-	var dm_build_641 byte = 0
-	var dm_build_642 byte = 0x01
-	var dm_build_643 byte = 0x02
-	for i := 0; i < dm_build_640; i++ {
-		dm_build_641 = 0
+func (dm_build_219 *dm_build_2) dm_build_218(dm_build_220 *DmBlob, dm_build_221 int, dm_build_222 []byte) (int, error) {
+	var dm_build_223 = 0
+	var dm_build_224 = len(dm_build_222)
+	var dm_build_225 = 0
+	var dm_build_226 = 0
+	var dm_build_227 = 0
+	var dm_build_228 = dm_build_224/Dm_build_400 + 1
+	var dm_build_229 byte = 0
+	var dm_build_230 byte = 0x01
+	var dm_build_231 byte = 0x02
+	for i := 0; i < dm_build_228; i++ {
+		dm_build_229 = 0
 		if i == 0 {
-			dm_build_641 |= dm_build_642
+			dm_build_229 |= dm_build_230
 		}
-		if i == dm_build_640-1 {
-			dm_build_641 |= dm_build_643
+		if i == dm_build_228-1 {
+			dm_build_229 |= dm_build_231
 		}
-		dm_build_639 = dm_build_636 - dm_build_638
-		if dm_build_639 > Dm_build_812 {
-			dm_build_639 = Dm_build_812
+		dm_build_227 = dm_build_224 - dm_build_226
+		if dm_build_227 > Dm_build_400 {
+			dm_build_227 = Dm_build_400
 		}
 
-		setLobData := dm_build_1240(dm_build_631, &dm_build_632.lob, dm_build_641, dm_build_633, dm_build_634, dm_build_635, dm_build_639)
-		ret, err := dm_build_631.dm_build_457(setLobData)
+		setLobData := dm_build_828(dm_build_219, &dm_build_220.lob, dm_build_229, dm_build_221, dm_build_222, dm_build_223, dm_build_227)
+		ret, err := dm_build_219.dm_build_45(setLobData)
 		if err != nil {
 			return 0, err
 		}
 		tmp := ret.(int32)
 		if tmp <= 0 {
-			return dm_build_637, nil
+			return dm_build_225, nil
 		} else {
-			dm_build_633 += int(tmp)
-			dm_build_637 += int(tmp)
-			dm_build_638 += dm_build_639
-			dm_build_635 += dm_build_639
+			dm_build_221 += int(tmp)
+			dm_build_225 += int(tmp)
+			dm_build_226 += dm_build_227
+			dm_build_223 += dm_build_227
 		}
 	}
-	return dm_build_637, nil
+	return dm_build_225, nil
 }
 
-func (dm_build_645 *dm_build_414) dm_build_644(dm_build_646 *lob, dm_build_647 int) (int64, error) {
-	dm_build_648 := dm_build_1106(dm_build_645, dm_build_646, dm_build_647)
-	dm_build_649, dm_build_650 := dm_build_645.dm_build_457(dm_build_648)
-	if dm_build_650 != nil {
-		return dm_build_646.length, dm_build_650
+func (dm_build_233 *dm_build_2) dm_build_232(dm_build_234 *lob, dm_build_235 int) (int64, error) {
+	dm_build_236 := dm_build_694(dm_build_233, dm_build_234, dm_build_235)
+	dm_build_237, dm_build_238 := dm_build_233.dm_build_45(dm_build_236)
+	if dm_build_238 != nil {
+		return dm_build_234.length, dm_build_238
 	}
-	return dm_build_649.(int64), nil
+	return dm_build_237.(int64), nil
 }
 
-func (dm_build_652 *dm_build_414) dm_build_651(dm_build_653 []interface{}, dm_build_654 []interface{}, dm_build_655 int) bool {
-	var dm_build_656 = false
-	dm_build_653[dm_build_655] = dm_build_654[dm_build_655]
+func (dm_build_240 *dm_build_2) dm_build_239(dm_build_241 []interface{}, dm_build_242 []interface{}, dm_build_243 int) bool {
+	var dm_build_244 = false
+	dm_build_241[dm_build_243] = dm_build_242[dm_build_243]
 
-	if binder, ok := dm_build_654[dm_build_655].(iOffRowBinder); ok {
-		dm_build_656 = true
-		dm_build_653[dm_build_655] = make([]byte, 0)
+	if binder, ok := dm_build_242[dm_build_243].(iOffRowBinder); ok {
+		dm_build_244 = true
+		dm_build_241[dm_build_243] = make([]byte, 0)
 		var lob lob
 		if l, ok := binder.getObj().(DmBlob); ok {
 			lob = l.lob
 		} else if l, ok := binder.getObj().(DmClob); ok {
 			lob = l.lob
 		}
-		if &lob != nil && lob.canOptimized(dm_build_652.dm_build_418) {
-			dm_build_653[dm_build_655] = &lobCtl{lob.buildCtlData()}
-			dm_build_656 = false
+		if &lob != nil && lob.canOptimized(dm_build_240.dm_build_6) {
+			dm_build_241[dm_build_243] = &lobCtl{lob.buildCtlData()}
+			dm_build_244 = false
 		}
 	} else {
-		dm_build_653[dm_build_655] = dm_build_654[dm_build_655]
+		dm_build_241[dm_build_243] = dm_build_242[dm_build_243]
 	}
-	return dm_build_656
+	return dm_build_244
 }
 
-func (dm_build_658 *dm_build_414) dm_build_657(dm_build_659 *DmStatement, dm_build_660 parameter, dm_build_661 int, dm_build_662 iOffRowBinder) error {
-	var dm_build_663 = Dm_build_4()
-	dm_build_662.read(dm_build_663)
-	var dm_build_664 = 0
-	for !dm_build_662.isReadOver() || dm_build_663.Dm_build_5() > 0 {
-		if !dm_build_662.isReadOver() && dm_build_663.Dm_build_5() < Dm_build_812 {
-			dm_build_662.read(dm_build_663)
+func (dm_build_246 *dm_build_2) dm_build_245(dm_build_247 *DmStatement, dm_build_248 parameter, dm_build_249 int, dm_build_250 iOffRowBinder) error {
+	var dm_build_251 = Dm_build_1208()
+	dm_build_250.read(dm_build_251)
+	var dm_build_252 = 0
+	for !dm_build_250.isReadOver() || dm_build_251.Dm_build_1209() > 0 {
+		if !dm_build_250.isReadOver() && dm_build_251.Dm_build_1209() < Dm_build_400 {
+			dm_build_250.read(dm_build_251)
 		}
-		if dm_build_663.Dm_build_5() > Dm_build_812 {
-			dm_build_664 = Dm_build_812
+		if dm_build_251.Dm_build_1209() > Dm_build_400 {
+			dm_build_252 = Dm_build_400
 		} else {
-			dm_build_664 = dm_build_663.Dm_build_5()
+			dm_build_252 = dm_build_251.Dm_build_1209()
 		}
 
-		putData := dm_build_1211(dm_build_658, dm_build_659, int16(dm_build_661), dm_build_663, int32(dm_build_664))
-		_, err := dm_build_658.dm_build_457(putData)
+		putData := dm_build_799(dm_build_246, dm_build_247, int16(dm_build_249), dm_build_251, int32(dm_build_252))
+		_, err := dm_build_246.dm_build_45(putData)
 		if err != nil {
 			return err
 		}
@@ -792,47 +792,47 @@ func (dm_build_658 *dm_build_414) dm_build_657(dm_build_659 *DmStatement, dm_bui
 	return nil
 }
 
-func (dm_build_666 *dm_build_414) dm_build_665() ([]byte, error) {
-	var dm_build_667 error
-	if dm_build_666.dm_build_422 == nil {
-		if dm_build_666.dm_build_422, dm_build_667 = security.NewClientKeyPair(); dm_build_667 != nil {
-			return nil, dm_build_667
+func (dm_build_254 *dm_build_2) dm_build_253() ([]byte, error) {
+	var dm_build_255 error
+	if dm_build_254.dm_build_10 == nil {
+		if dm_build_254.dm_build_10, dm_build_255 = security.NewClientKeyPair(); dm_build_255 != nil {
+			return nil, dm_build_255
 		}
 	}
-	return security.Bn2Bytes(dm_build_666.dm_build_422.GetY(), security.DH_KEY_LENGTH), nil
+	return security.Bn2Bytes(dm_build_254.dm_build_10.GetY(), security.DH_KEY_LENGTH), nil
 }
 
-func (dm_build_669 *dm_build_414) dm_build_668() (*security.DhKey, error) {
-	var dm_build_670 error
-	if dm_build_669.dm_build_422 == nil {
-		if dm_build_669.dm_build_422, dm_build_670 = security.NewClientKeyPair(); dm_build_670 != nil {
-			return nil, dm_build_670
+func (dm_build_257 *dm_build_2) dm_build_256() (*security.DhKey, error) {
+	var dm_build_258 error
+	if dm_build_257.dm_build_10 == nil {
+		if dm_build_257.dm_build_10, dm_build_258 = security.NewClientKeyPair(); dm_build_258 != nil {
+			return nil, dm_build_258
 		}
 	}
-	return dm_build_669.dm_build_422, nil
+	return dm_build_257.dm_build_10, nil
 }
 
-func (dm_build_672 *dm_build_414) dm_build_671(dm_build_673 int, dm_build_674 []byte, dm_build_675 string, dm_build_676 int) (dm_build_677 error) {
-	if dm_build_673 > 0 && dm_build_673 < security.MIN_EXTERNAL_CIPHER_ID && dm_build_674 != nil {
-		dm_build_672.dm_build_419, dm_build_677 = security.NewSymmCipher(dm_build_673, dm_build_674)
-	} else if dm_build_673 >= security.MIN_EXTERNAL_CIPHER_ID {
-		if dm_build_672.dm_build_419, dm_build_677 = security.NewThirdPartCipher(dm_build_673, dm_build_674, dm_build_675, dm_build_676); dm_build_677 != nil {
-			dm_build_677 = THIRD_PART_CIPHER_INIT_FAILED.addDetailln(dm_build_677.Error()).throw()
+func (dm_build_260 *dm_build_2) dm_build_259(dm_build_261 int, dm_build_262 []byte, dm_build_263 string, dm_build_264 int) (dm_build_265 error) {
+	if dm_build_261 > 0 && dm_build_261 < security.MIN_EXTERNAL_CIPHER_ID && dm_build_262 != nil {
+		dm_build_260.dm_build_7, dm_build_265 = security.NewSymmCipher(dm_build_261, dm_build_262)
+	} else if dm_build_261 >= security.MIN_EXTERNAL_CIPHER_ID {
+		if dm_build_260.dm_build_7, dm_build_265 = security.NewThirdPartCipher(dm_build_261, dm_build_262, dm_build_263, dm_build_264); dm_build_265 != nil {
+			dm_build_265 = THIRD_PART_CIPHER_INIT_FAILED.addDetailln(dm_build_265.Error()).throw()
 		}
 	}
 	return
 }
 
-func (dm_build_679 *dm_build_414) dm_build_678(dm_build_680 bool) (dm_build_681 error) {
-	if dm_build_679.dm_build_416, dm_build_681 = security.NewTLSFromTCP(dm_build_679.dm_build_415, dm_build_679.dm_build_418.dmConnector.sslCertPath, dm_build_679.dm_build_418.dmConnector.sslKeyPath, dm_build_679.dm_build_418.dmConnector.user); dm_build_681 != nil {
+func (dm_build_267 *dm_build_2) dm_build_266(dm_build_268 bool) (dm_build_269 error) {
+	if dm_build_267.dm_build_4, dm_build_269 = security.NewTLSFromTCP(dm_build_267.dm_build_3, dm_build_267.dm_build_6.dmConnector.sslCertPath, dm_build_267.dm_build_6.dmConnector.sslKeyPath, dm_build_267.dm_build_6.dmConnector.user); dm_build_269 != nil {
 		return
 	}
-	if !dm_build_680 {
-		dm_build_679.dm_build_416 = nil
+	if !dm_build_268 {
+		dm_build_267.dm_build_4 = nil
 	}
 	return
 }
 
-func (dm_build_683 *dm_build_414) dm_build_682(dm_build_684 dm_build_820) bool {
-	return dm_build_684.dm_build_835() != Dm_build_727 && dm_build_683.dm_build_418.sslEncrypt == 1
+func (dm_build_271 *dm_build_2) dm_build_270(dm_build_272 dm_build_408) bool {
+	return dm_build_272.dm_build_423() != Dm_build_315 && dm_build_271.dm_build_6.sslEncrypt == 1
 }

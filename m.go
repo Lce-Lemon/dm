@@ -24,7 +24,7 @@ type DmConnection struct {
 	mu sync.Mutex
 
 	dmConnector *DmConnector
-	Access      *dm_build_414
+	Access      *dm_build_2
 	stmtMap     map[int32]*DmStatement
 
 	lastExecInfo       *execRetInfo
@@ -88,8 +88,8 @@ type DmConnection struct {
 }
 
 func (conn *DmConnection) setTrxFinish(status int32) {
-	switch status & Dm_build_817 {
-	case Dm_build_814, Dm_build_815, Dm_build_816:
+	switch status & Dm_build_405 {
+	case Dm_build_402, Dm_build_403, Dm_build_404:
 		conn.trxFinish = true
 	default:
 		conn.trxFinish = false
@@ -111,11 +111,11 @@ func (dmConn *DmConnection) init() {
 	dmConn.NewLobFlag = true
 	dmConn.Execute2 = true
 	dmConn.serverEncoding = ENCODING_GB18030
-	dmConn.TrxStatus = Dm_build_765
+	dmConn.TrxStatus = Dm_build_353
 	dmConn.setTrxFinish(dmConn.TrxStatus)
 	dmConn.OracleDateLanguage = byte(Locale)
 	dmConn.lastExecInfo = NewExceInfo()
-	dmConn.MsgVersion = Dm_build_698
+	dmConn.MsgVersion = Dm_build_286
 
 	dmConn.idGenerator = dmConnIDGenerator
 }
@@ -133,7 +133,7 @@ func (dmConn *DmConnection) reset() {
 	dmConn.NewLobFlag = true
 	dmConn.Execute2 = true
 	dmConn.serverEncoding = ENCODING_GB18030
-	dmConn.TrxStatus = Dm_build_765
+	dmConn.TrxStatus = Dm_build_353
 	dmConn.setTrxFinish(dmConn.TrxStatus)
 }
 
@@ -153,7 +153,7 @@ func (dc *DmConnection) executeInner(query string, execType int16) (interface{},
 		return nil, err
 	}
 
-	if execType == Dm_build_782 {
+	if execType == Dm_build_370 {
 		defer stmt.close()
 	}
 
@@ -177,7 +177,7 @@ func (dc *DmConnection) executeInner(query string, execType int16) (interface{},
 		}
 	}
 
-	if execType == Dm_build_781 && dc.dmConnector.enRsCache {
+	if execType == Dm_build_369 && dc.dmConnector.enRsCache {
 		rpv, err := rp.get(stmt, query)
 		if err != nil {
 			return nil, err
@@ -193,13 +193,13 @@ func (dc *DmConnection) executeInner(query string, execType int16) (interface{},
 	var info *execRetInfo
 
 	if optParamList != nil && len(optParamList) > 0 {
-		info, err = dc.Access.Dm_build_497(stmt, optParamList)
+		info, err = dc.Access.Dm_build_85(stmt, optParamList)
 		if err != nil {
 			stmt.nativeSql = query
-			info, err = dc.Access.Dm_build_503(stmt, execType)
+			info, err = dc.Access.Dm_build_91(stmt, execType)
 		}
 	} else {
-		info, err = dc.Access.Dm_build_503(stmt, execType)
+		info, err = dc.Access.Dm_build_91(stmt, execType)
 	}
 
 	if err != nil {
@@ -208,7 +208,7 @@ func (dc *DmConnection) executeInner(query string, execType int16) (interface{},
 	}
 	dc.lastExecInfo = info
 
-	if execType == Dm_build_781 && info.hasResultSet {
+	if execType == Dm_build_369 && info.hasResultSet {
 		return newDmRows(newInnerRows(0, stmt, info)), nil
 	} else {
 		return newDmResult(stmt, info), nil
@@ -218,13 +218,13 @@ func (dc *DmConnection) executeInner(query string, execType int16) (interface{},
 func g2dbIsoLevel(isoLevel int32) int32 {
 	switch isoLevel {
 	case 1:
-		return Dm_build_769
+		return Dm_build_357
 	case 2:
-		return Dm_build_770
+		return Dm_build_358
 	case 4:
-		return Dm_build_771
+		return Dm_build_359
 	case 6:
-		return Dm_build_772
+		return Dm_build_360
 	default:
 		return -1
 	}
@@ -379,7 +379,7 @@ func (dc *DmConnection) beginTx(ctx context.Context, opts driver.TxOptions) (*Dm
 			return nil, ECGO_INVALID_TRAN_ISOLATION.throw()
 		}
 
-		err = dc.Access.Dm_build_557(dc)
+		err = dc.Access.Dm_build_145(dc)
 		if err != nil {
 			return nil, err
 		}
@@ -474,7 +474,7 @@ func (dc *DmConnection) reconnect() error {
 		if stmt.closed {
 			continue
 		}
-		err = dc.Access.Dm_build_475(stmt)
+		err = dc.Access.Dm_build_63(stmt)
 		if err != nil {
 			stmt.free()
 			continue
@@ -548,7 +548,7 @@ func (dc *DmConnection) exec(query string, args []driver.Value) (*DmResult, erro
 
 		return stmt.exec(args)
 	} else {
-		r1, err := dc.executeInner(query, Dm_build_782)
+		r1, err := dc.executeInner(query, Dm_build_370)
 		if err != nil {
 			return nil, err
 		}
@@ -585,7 +585,7 @@ func (dc *DmConnection) execContext(ctx context.Context, query string, args []dr
 		}
 		return stmt.exec(dargs)
 	} else {
-		r1, err := dc.executeInner(query, Dm_build_782)
+		r1, err := dc.executeInner(query, Dm_build_370)
 		if err != nil {
 			return nil, err
 		}
@@ -616,7 +616,7 @@ func (dc *DmConnection) query(query string, args []driver.Value) (*DmRows, error
 		return stmt.query(args)
 
 	} else {
-		r1, err := dc.executeInner(query, Dm_build_781)
+		r1, err := dc.executeInner(query, Dm_build_369)
 		if err != nil {
 			return nil, err
 		}
@@ -655,7 +655,7 @@ func (dc *DmConnection) queryContext(ctx context.Context, query string, args []d
 		return stmt.query(dargs)
 
 	} else {
-		r1, err := dc.executeInner(query, Dm_build_781)
+		r1, err := dc.executeInner(query, Dm_build_369)
 		if err != nil {
 			return nil, err
 		}
@@ -722,7 +722,7 @@ func (dc *DmConnection) driverQuery(query string) (*DmStatement, *DmRows, error)
 	}
 	stmt.innerUsed = true
 	stmt.innerExec = true
-	info, err := dc.Access.Dm_build_503(stmt, Dm_build_781)
+	info, err := dc.Access.Dm_build_91(stmt, Dm_build_369)
 	if err != nil {
 		return nil, nil, err
 	}
