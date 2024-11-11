@@ -105,7 +105,7 @@ func runLog() {
 			flushFreq:  LogFlushFreq,
 			filePath:   LogDir,
 			filePrefix: "dm_go",
-			buffer:     Dm_build_1208(),
+			buffer:     Dm_build_1216(),
 		}
 		go goMap["log"].doRun()
 	}
