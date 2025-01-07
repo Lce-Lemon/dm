@@ -17,10 +17,11 @@ Go轻量ORM https://gitee.com/chunanyong/zorm 原生支持达梦数据库
 ### DSN  
 dm://userName:password@127.0.0.1:5236?schema=DBName  
 用户名(userName)默认就是数据库的名称,达梦用户模式和数据库名称是对应的,也可以通过schema参数指定数据库  
-建议达梦使用UTF-8字符编码,不区分大小写,建表语句的字段名不要带""双引号      
+建议达梦使用UTF-8字符编码,不区分大小写,建表语句的字段名不要带""双引号       
+密码中包含特殊字符时,密码使用url.PathEscape进行Escape处理,并在DSN中加入&escapeProcess=true   参见:https://eco.dameng.com/community/question/d152258b30bd0fc030d15e6a4afd5fc2  
 
 ### bug
-- 达梦开启等保参数 COMM_ENCRYPT_NAME = AES128_ECB，导致连接异常
+- 达梦开启等保参数 COMM_ENCRYPT_NAME = AES128_ECB,导致连接异常
 
 ### 版本号  
 Go三段位版本号和达梦四段位版本号不兼容,统一使用1.达梦主版本号.发布的小版本号,具体查看标签的备注  
