@@ -15,9 +15,9 @@ import (
 )
 
 // 发版标记
-var version = "8.1.4.48"
-var build_date = "2025.01.22"
-var svn = "32097"
+var version = "8.1.4.80"
+var build_date = "2025.04.09"
+var svn = "33934"
 
 var globalDmDriver = newDmDriver()
 
