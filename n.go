@@ -23,79 +23,79 @@ import (
 )
 
 const (
-	TimeZoneKey              = "timeZone"
-	EnRsCacheKey             = "enRsCache"
-	RsCacheSizeKey           = "rsCacheSize"
-	RsRefreshFreqKey         = "rsRefreshFreq"
-	LoginPrimary             = "loginPrimary"
-	LoginModeKey             = "loginMode"
-	LoginStatusKey           = "loginStatus"
-	LoginDscCtrlKey          = "loginDscCtrl"
-	SwitchTimesKey           = "switchTimes"
-	SwitchIntervalKey        = "switchInterval"
-	EpSelectorKey            = "epSelector"
-	PrimaryKey               = "primaryKey"
-	KeywordsKey              = "keywords"
-	CompressKey              = "compress"
-	CompressIdKey            = "compressId"
-	LoginEncryptKey          = "loginEncrypt"
-	CommunicationEncryptKey  = "communicationEncrypt"
-	DirectKey                = "direct"
-	Dec2DoubleKey            = "dec2double"
-	RwSeparateKey            = "rwSeparate"
-	RwPercentKey             = "rwPercent"
-	RwAutoDistributeKey      = "rwAutoDistribute"
-	CompatibleModeKey        = "compatibleMode"
-	CompatibleOraKey         = "comOra"
-	CipherPathKey            = "cipherPath"
-	DoSwitchKey              = "doSwitch"
-	DriverReconnectKey       = "driverReconnect"
-	ClusterKey               = "cluster"
-	LanguageKey              = "language"
-	DbAliveCheckFreqKey      = "dbAliveCheckFreq"
-	RwStandbyRecoverTimeKey  = "rwStandbyRecoverTime"
-	LogLevelKey              = "logLevel"
-	LogDirKey                = "logDir"
-	LogBufferPoolSizeKey     = "logBufferPoolSize"
-	LogBufferSizeKey         = "logBufferSize"
-	LogFlusherQueueSizeKey   = "logFlusherQueueSize"
-	LogFlushFreqKey          = "logFlushFreq"
-	StatEnableKey            = "statEnable"
-	StatDirKey               = "statDir"
-	StatFlushFreqKey         = "statFlushFreq"
-	StatHighFreqSqlCountKey  = "statHighFreqSqlCount"
-	StatSlowSqlCountKey      = "statSlowSqlCount"
-	StatSqlMaxCountKey       = "statSqlMaxCount"
-	StatSqlRemoveModeKey     = "statSqlRemoveMode"
-	AddressRemapKey          = "addressRemap"
-	UserRemapKey             = "userRemap"
-	ConnectTimeoutKey        = "connectTimeout"
-	LoginCertificateKey      = "loginCertificate"
-	UrlKey                   = "url"
-	HostKey                  = "host"
-	PortKey                  = "port"
-	UserKey                  = "user"
-	PasswordKey              = "password"
-	DialNameKey              = "dialName"
-	RwStandbyKey             = "rwStandby"
-	IsCompressKey            = "isCompress"
-	RwHAKey                  = "rwHA"
-	RwIgnoreSqlKey           = "rwIgnoreSql"
-	AppNameKey               = "appName"
-	OsNameKey                = "osName"
-	MppLocalKey              = "mppLocal"
-	SocketTimeoutKey         = "socketTimeout"
-	SessionTimeoutKey        = "sessionTimeout"
-	ContinueBatchOnErrorKey  = "continueBatchOnError"
-	BatchAllowMaxErrorsKey   = "batchAllowMaxErrors"
-	EscapeProcessKey         = "escapeProcess"
-	AutoCommitKey            = "autoCommit"
-	MaxRowsKey               = "maxRows"
-	RowPrefetchKey           = "rowPrefetch"
-	BufPrefetchKey           = "bufPrefetch"
-	LobModeKey               = "LobMode"
-	StmtPoolSizeKey          = "StmtPoolSize"
-	IgnoreCaseKey            = "ignoreCase"
+	TimeZoneKey             = "timeZone"
+	EnRsCacheKey            = "enRsCache"
+	RsCacheSizeKey          = "rsCacheSize"
+	RsRefreshFreqKey        = "rsRefreshFreq"
+	LoginPrimary            = "loginPrimary"
+	LoginModeKey            = "loginMode"
+	LoginStatusKey          = "loginStatus"
+	LoginDscCtrlKey         = "loginDscCtrl"
+	SwitchTimesKey          = "switchTimes"
+	SwitchIntervalKey       = "switchInterval"
+	EpSelectorKey           = "epSelector"
+	PrimaryKey              = "primaryKey"
+	KeywordsKey             = "keywords"
+	CompressKey             = "compress"
+	CompressIdKey           = "compressId"
+	LoginEncryptKey         = "loginEncrypt"
+	CommunicationEncryptKey = "communicationEncrypt"
+	DirectKey               = "direct"
+	Dec2DoubleKey           = "dec2double"
+	RwSeparateKey           = "rwSeparate"
+	RwPercentKey            = "rwPercent"
+	RwAutoDistributeKey     = "rwAutoDistribute"
+	CompatibleModeKey       = "compatibleMode"
+	CompatibleOraKey        = "comOra"
+	CipherPathKey           = "cipherPath"
+	DoSwitchKey             = "doSwitch"
+	DriverReconnectKey      = "driverReconnect"
+	ClusterKey              = "cluster"
+	LanguageKey             = "language"
+	DbAliveCheckFreqKey     = "dbAliveCheckFreq"
+	RwStandbyRecoverTimeKey = "rwStandbyRecoverTime"
+	LogLevelKey             = "logLevel"
+	LogDirKey               = "logDir"
+	LogBufferPoolSizeKey    = "logBufferPoolSize"
+	LogBufferSizeKey        = "logBufferSize"
+	LogFlusherQueueSizeKey  = "logFlusherQueueSize"
+	LogFlushFreqKey         = "logFlushFreq"
+	StatEnableKey           = "statEnable"
+	StatDirKey              = "statDir"
+	StatFlushFreqKey        = "statFlushFreq"
+	StatHighFreqSqlCountKey = "statHighFreqSqlCount"
+	StatSlowSqlCountKey     = "statSlowSqlCount"
+	StatSqlMaxCountKey      = "statSqlMaxCount"
+	StatSqlRemoveModeKey    = "statSqlRemoveMode"
+	AddressRemapKey         = "addressRemap"
+	UserRemapKey            = "userRemap"
+	ConnectTimeoutKey       = "connectTimeout"
+	LoginCertificateKey     = "loginCertificate"
+	UrlKey                  = "url"
+	HostKey                 = "host"
+	PortKey                 = "port"
+	UserKey                 = "user"
+	PasswordKey             = "password"
+	DialNameKey             = "dialName"
+	RwStandbyKey            = "rwStandby"
+	IsCompressKey           = "isCompress"
+	RwHAKey                 = "rwHA"
+	RwIgnoreSqlKey          = "rwIgnoreSql"
+	AppNameKey              = "appName"
+	OsNameKey               = "osName"
+	MppLocalKey             = "mppLocal"
+	SocketTimeoutKey        = "socketTimeout"
+	SessionTimeoutKey       = "sessionTimeout"
+	ContinueBatchOnErrorKey = "continueBatchOnError"
+	BatchAllowMaxErrorsKey  = "batchAllowMaxErrors"
+	EscapeProcessKey        = "escapeProcess"
+	AutoCommitKey           = "autoCommit"
+	MaxRowsKey              = "maxRows"
+	RowPrefetchKey          = "rowPrefetch"
+	BufPrefetchKey          = "bufPrefetch"
+	LobModeKey              = "LobMode"
+	StmtPoolSizeKey         = "StmtPoolSize"
+
 	AlwayseAllowCommitKey    = "AlwayseAllowCommit"
 	BatchTypeKey             = "batchType"
 	BatchNotOnCallKey        = "batchNotOnCall"
@@ -113,6 +113,7 @@ const (
 	OsAuthTypeKey            = "osAuthType"
 	SchemaKey                = "schema"
 	CatalogKey               = "catalog"
+	ServerOptionKey          = "serverOption"
 
 	DO_SWITCH_OFF             int32 = 0
 	DO_SWITCH_WHEN_CONN_ERROR int32 = 1
@@ -165,6 +166,18 @@ const (
 
 	COLUMN_NAME_LOWER_CASE = 2
 
+	RW_SEPARATE_OFF int32 = 0
+
+	RW_SEPARATE_CLIENT int32 = 1
+
+	RW_SEPARATE_EP_GROUP int32 = 2
+
+	RW_SEPARATE_DB int32 = 3
+
+	RW_SEPARATE_DB_APPLY_WAIT int32 = 4
+
+	RW_SEPARATE_USER_DEFINED int32 = 5
+
 	compressDef   = Dm_build_372
 	compressIDDef = Dm_build_373
 
@@ -190,7 +203,7 @@ const (
 
 	rwStandbyDef = false
 
-	rwSeparateDef = false
+	rwSeparateDef = RW_SEPARATE_OFF
 
 	rwPercentDef = 25
 
@@ -237,8 +250,6 @@ const (
 	lobModeDef = 1
 
 	stmtPoolMaxSizeDef = 15
-
-	ignoreCaseDef = true
 
 	alwayseAllowCommitDef = true
 
@@ -302,7 +313,7 @@ type DmConnector struct {
 
 	rwStandby bool
 
-	rwSeparate bool
+	rwSeparate int32
 
 	rwPercent int32
 
@@ -366,8 +377,6 @@ type DmConnector struct {
 
 	stmtPoolMaxSize int
 
-	ignoreCase bool
-
 	alwayseAllowCommit bool
 
 	batchType int
@@ -425,6 +434,8 @@ type DmConnector struct {
 	statSqlMaxCount int
 
 	statSqlRemoveMode int
+
+	serverOption []string
 }
 
 func (c *DmConnector) init() *DmConnector {
@@ -438,7 +449,7 @@ func (c *DmConnector) init() *DmConnector {
 	c.loginStatus = loginStatusDef
 	c.loginDscCtrl = false
 	c.switchTimes = 1
-	c.switchInterval = 1000
+	c.switchInterval = 200
 	c.epSelector = 0
 	c.keyWords = nil
 	c.loginEncrypt = loginEncryptDef
@@ -476,7 +487,7 @@ func (c *DmConnector) init() *DmConnector {
 	c.bufPrefetch = bufPrefetchDef
 	c.lobMode = lobModeDef
 	c.stmtPoolMaxSize = stmtPoolMaxSizeDef
-	c.ignoreCase = ignoreCaseDef
+
 	c.alwayseAllowCommit = alwayseAllowCommitDef
 	c.batchType = 1
 	c.batchNotOnCall = false
@@ -539,7 +550,7 @@ func (c *DmConnector) setAttributes(props *Properties) error {
 	c.dec2Double = props.GetBool(Dec2DoubleKey, c.dec2Double)
 	parseLanguage(props.GetString(LanguageKey, ""))
 
-	c.rwSeparate = props.GetBool(RwSeparateKey, c.rwSeparate)
+	c.rwSeparate = int32(props.GetInt(RwSeparateKey, int(c.rwSeparate), 0, 4))
 	c.rwAutoDistribute = props.GetBool(RwAutoDistributeKey, c.rwAutoDistribute)
 	c.rwPercent = int32(props.GetInt(RwPercentKey, int(c.rwPercent), 0, 100))
 	c.rwHA = props.GetBool(RwHAKey, c.rwHA)
@@ -576,7 +587,7 @@ func (c *DmConnector) setAttributes(props *Properties) error {
 	c.bufPrefetch = props.GetInt(BufPrefetchKey, c.bufPrefetch, int(Dm_build_357), int(Dm_build_358))
 	c.lobMode = props.GetInt(LobModeKey, c.lobMode, 1, 2)
 	c.stmtPoolMaxSize = props.GetInt(StmtPoolSizeKey, c.stmtPoolMaxSize, 0, int(INT32_MAX))
-	c.ignoreCase = props.GetBool(IgnoreCaseKey, c.ignoreCase)
+
 	c.alwayseAllowCommit = props.GetBool(AlwayseAllowCommitKey, c.alwayseAllowCommit)
 	c.batchType = props.GetInt(BatchTypeKey, c.batchType, 1, 2)
 	c.batchNotOnCall = props.GetBool(BatchNotOnCallKey, c.batchNotOnCall)
@@ -636,7 +647,23 @@ func (c *DmConnector) setAttributes(props *Properties) error {
 	c.statSqlMaxCount = props.GetInt(StatSqlMaxCountKey, StatSqlMaxCountDef, 0, 100000)
 	StatSqlMaxCount = c.statSqlMaxCount
 	c.parseStatSqlRemoveMode(props)
+	c.parseServerOption(props)
 	return nil
+}
+
+func (c *DmConnector) parseServerOption(props *Properties) {
+	value := props.GetString(ServerOptionKey, "")
+	if len(value) == 0 {
+		return
+	}
+
+	if strings.HasPrefix(value, "{") && strings.HasSuffix(value, "}") {
+
+		value = strings.TrimPrefix(value, "{")
+		value = strings.TrimSuffix(value, "}")
+	}
+
+	c.serverOption = strings.Split(value, ",")
 }
 
 func (c *DmConnector) parseOsAuthType(props *Properties) error {
@@ -845,11 +872,12 @@ func (c *DmConnector) mergeConfigs(dsn string) error {
 
 	props.SetDiffProperties(GlobalProperties)
 
-	if props.GetBool(RwSeparateKey, false) {
+	if c.rwSeparate = int32(props.GetInt(RwSeparateKey, 0, 0, 5)); c.rwSeparate > RW_SEPARATE_OFF {
 		props.SetIfNotExist(LoginModeKey, strconv.Itoa(int(LOGIN_MODE_PRIMARY_ONLY)))
 		props.SetIfNotExist(LoginStatusKey, strconv.Itoa(int(SERVER_STATUS_OPEN)))
 
 		props.SetIfNotExist(DoSwitchKey, "true")
+
 	}
 
 	if err = c.setAttributes(props); err != nil {
@@ -935,6 +963,8 @@ func (c *DmConnector) connectSingle(ctx context.Context) (*DmConnection, error) 
 	if c.schema != "" {
 		_, err = dc.exec("set schema "+c.schema, nil)
 		if err != nil {
+
+			dc.cleanup()
 			return nil, err
 		}
 	}

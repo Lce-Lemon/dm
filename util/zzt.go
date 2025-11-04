@@ -82,7 +82,6 @@ func (StringUtil *stringutil) HexStringToBytes(s string) []byte {
 	bs := make([]byte, 0)
 	flag := false
 
-	str = strings.TrimSpace(str)
 	if strings.Index(str, "0x") == 0 || strings.Index(str, "0X") == 0 {
 		str = str[2:]
 	}
@@ -237,27 +236,27 @@ func (StringUtil *stringutil) Translate(s string) string {
 			//转义规则参考mysql,'\'作为转义符必须消除,不管是否作为有真正含义的特殊字符,如\x也需要变化为x
 			nextRune, _, err := reader.ReadRune()
 			if err != nil {
-				break;
+				break
 			}
 			switch nextRune {
 			case 'b':
 				trans.WriteRune('\b')
-				break;
+				break
 			case 'f':
 				trans.WriteRune('\f')
-				break;
+				break
 			case 'n':
 				trans.WriteRune('\n')
-				break;
+				break
 			case 'r':
 				trans.WriteRune('\r')
-				break;
+				break
 			case 't':
 				trans.WriteRune('\t')
-				break;
+				break
 			default:
 				trans.WriteRune(nextRune)
-				break;
+				break
 			}
 		}
 	}

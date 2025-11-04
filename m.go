@@ -400,7 +400,7 @@ func (dc *DmConnection) commit() error {
 		}
 	}()
 
-	if !dc.autoCommit {
+	if !dc.autoCommit || !dc.trxFinish {
 		err = dc.Access.Commit()
 		if err != nil {
 			return err

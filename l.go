@@ -45,29 +45,29 @@ func newClobFromDB(value []byte, conn *DmConnection, column *column, fetchAll bo
 	clob.tabId = column.lobTabId
 	clob.colId = column.lobColId
 
-	clob.inRow = Dm_build_931.Dm_build_1024(value, NBLOB_HEAD_IN_ROW_FLAG) == LOB_IN_ROW
-	clob.blobId = Dm_build_931.Dm_build_1038(value, NBLOB_HEAD_BLOBID)
+	clob.inRow = Dm_build_933.Dm_build_1026(value, NBLOB_HEAD_IN_ROW_FLAG) == LOB_IN_ROW
+	clob.blobId = Dm_build_933.Dm_build_1040(value, NBLOB_HEAD_BLOBID)
 	if !clob.inRow {
-		clob.groupId = Dm_build_931.Dm_build_1028(value, NBLOB_HEAD_OUTROW_GROUPID)
-		clob.fileId = Dm_build_931.Dm_build_1028(value, NBLOB_HEAD_OUTROW_FILEID)
-		clob.pageNo = Dm_build_931.Dm_build_1033(value, NBLOB_HEAD_OUTROW_PAGENO)
+		clob.groupId = Dm_build_933.Dm_build_1030(value, NBLOB_HEAD_OUTROW_GROUPID)
+		clob.fileId = Dm_build_933.Dm_build_1030(value, NBLOB_HEAD_OUTROW_FILEID)
+		clob.pageNo = Dm_build_933.Dm_build_1035(value, NBLOB_HEAD_OUTROW_PAGENO)
 	}
 	if conn.NewLobFlag {
-		clob.tabId = Dm_build_931.Dm_build_1033(value, NBLOB_EX_HEAD_TABLE_ID)
-		clob.colId = Dm_build_931.Dm_build_1028(value, NBLOB_EX_HEAD_COL_ID)
-		clob.rowId = Dm_build_931.Dm_build_1038(value, NBLOB_EX_HEAD_ROW_ID)
-		clob.exGroupId = Dm_build_931.Dm_build_1028(value, NBLOB_EX_HEAD_FPA_GRPID)
-		clob.exFileId = Dm_build_931.Dm_build_1028(value, NBLOB_EX_HEAD_FPA_FILEID)
-		clob.exPageNo = Dm_build_931.Dm_build_1033(value, NBLOB_EX_HEAD_FPA_PAGENO)
+		clob.tabId = Dm_build_933.Dm_build_1035(value, NBLOB_EX_HEAD_TABLE_ID)
+		clob.colId = Dm_build_933.Dm_build_1030(value, NBLOB_EX_HEAD_COL_ID)
+		clob.rowId = Dm_build_933.Dm_build_1040(value, NBLOB_EX_HEAD_ROW_ID)
+		clob.exGroupId = Dm_build_933.Dm_build_1030(value, NBLOB_EX_HEAD_FPA_GRPID)
+		clob.exFileId = Dm_build_933.Dm_build_1030(value, NBLOB_EX_HEAD_FPA_FILEID)
+		clob.exPageNo = Dm_build_933.Dm_build_1035(value, NBLOB_EX_HEAD_FPA_PAGENO)
 	}
 	clob.resetCurrentInfo()
 
 	clob.serverEncoding = conn.getServerEncoding()
 	if clob.inRow {
 		if conn.NewLobFlag {
-			clob.data = []rune(Dm_build_931.Dm_build_1088(value, NBLOB_EX_HEAD_SIZE, int(clob.getLengthFromHead(value)), clob.serverEncoding, conn))
+			clob.data = []rune(Dm_build_933.Dm_build_1090(value, NBLOB_EX_HEAD_SIZE, int(clob.getLengthFromHead(value)), clob.serverEncoding, conn))
 		} else {
-			clob.data = []rune(Dm_build_931.Dm_build_1088(value, NBLOB_INROW_HEAD_SIZE, int(clob.getLengthFromHead(value)), clob.serverEncoding, conn))
+			clob.data = []rune(Dm_build_933.Dm_build_1090(value, NBLOB_INROW_HEAD_SIZE, int(clob.getLengthFromHead(value)), clob.serverEncoding, conn))
 		}
 		clob.length = int64(len(clob.data))
 	} else if fetchAll {
@@ -168,7 +168,10 @@ func (clob *DmClob) Truncate(length int64) error {
 		return ECGO_RESULTSET_IS_READ_ONLY.throw()
 	}
 	if clob.local || clob.fetchAll {
-		if length >= int64(len(clob.data)) {
+		if length > int64(len(clob.data)) {
+			return ECGO_INVALID_LENGTH_OR_OFFSET.throw()
+		}
+		if length == int64(len(clob.data)) {
 			return nil
 		}
 		clob.data = clob.data[0:length]
