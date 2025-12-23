@@ -140,7 +140,7 @@ func (rpv rsPoolValue) refreshed(conn *DmConnection) (bool, error) {
 		return false, nil
 	}
 
-	tss, err := conn.Access.Dm_build_164(interface{}(rpv.m_TbIds).([]uint32))
+	tss, err := conn.Access.Dm_build_576(interface{}(rpv.m_TbIds).([]uint32))
 	if err != nil {
 		return false, err
 	}
@@ -337,7 +337,7 @@ func (st *DmStatement) prepare() error {
 		}
 	}
 
-	st.execInfo, err = st.dmConn.Access.Dm_build_81(st, Dm_build_376)
+	st.execInfo, err = st.dmConn.Access.Dm_build_493(st, Dm_build_788)
 	if err != nil {
 		return err
 	}
@@ -409,7 +409,7 @@ func (stmt *DmStatement) exec(args []driver.Value) (*DmResult, error) {
 		}
 		err = stmt.executeBatch(tmpArg)
 	} else {
-		err = stmt.executeInner(args, Dm_build_376)
+		err = stmt.executeInner(args, Dm_build_788)
 	}
 	if err != nil {
 		return nil, err
@@ -435,7 +435,7 @@ func (stmt *DmStatement) execContext(ctx context.Context, args []driver.NamedVal
 func (stmt *DmStatement) query(args []driver.Value) (*DmRows, error) {
 	var err error
 	stmt.inUse = true
-	err = stmt.executeInner(args, Dm_build_377)
+	err = stmt.executeInner(args, Dm_build_789)
 	if err != nil {
 		return nil, err
 	}
@@ -483,7 +483,7 @@ func NewDmStmt(conn *DmConnection, sql string) (*DmStatement, error) {
 		s.inUse = true
 		s.isBatch = conn.isBatch
 
-		err := conn.Access.Dm_build_63(s)
+		err := conn.Access.Dm_build_475(s)
 		if err != nil {
 			return nil, err
 		}
@@ -511,7 +511,7 @@ func (stmt *DmStatement) free() error {
 		rs.Close()
 	}
 
-	err := stmt.dmConn.Access.Dm_build_68(int32(stmt.id))
+	err := stmt.dmConn.Access.Dm_build_480(int32(stmt.id))
 	if err != nil {
 		return err
 	}
@@ -640,7 +640,7 @@ func bindOutParam(stmt *DmStatement, i int, dtype int32) error {
 			if bindParam.cursorStmt == nil {
 				bindParam.cursorStmt = &DmStatement{dmConn: stmt.dmConn}
 				bindParam.cursorStmt.resetFilterable(&stmt.dmConn.filterable)
-				err = bindParam.cursorStmt.dmConn.Access.Dm_build_63(bindParam.cursorStmt)
+				err = bindParam.cursorStmt.dmConn.Access.Dm_build_475(bindParam.cursorStmt)
 			}
 		}
 	}
@@ -666,12 +666,12 @@ func encodeArgs(stmt *DmStatement, args []driver.Value, firstRow bool) ([]interf
 			if stmt.bindParams[i].cursorStmt == nil {
 				stmt.bindParams[i].cursorStmt = &DmStatement{dmConn: stmt.dmConn}
 				stmt.bindParams[i].cursorStmt.resetFilterable(&stmt.dmConn.filterable)
-				err = stmt.bindParams[i].cursorStmt.dmConn.Access.Dm_build_63(stmt.bindParams[i].cursorStmt)
+				err = stmt.bindParams[i].cursorStmt.dmConn.Access.Dm_build_475(stmt.bindParams[i].cursorStmt)
 			}
 			stmt.bindParams[i].ioType = IO_TYPE_INOUT
 			continue
 		}
-		if arg == nil {
+		if checkNull(arg) {
 			bindInParam(stmt, i, NULL, true, firstRow)
 			bytes[i] = nil
 
@@ -706,7 +706,12 @@ func encodeArgs(stmt *DmStatement, args []driver.Value, firstRow bool) ([]interf
 		case uint32:
 			bindInParam(stmt, i, BIGINT, false, firstRow)
 			bytes[i], err = G2DB.fromInt64(int64(v), stmt.bindParams[i], stmt.dmConn)
-
+		case uint64:
+			bindInParam(stmt, i, BIGINT, false, firstRow)
+			bytes[i], err = G2DB.fromInt64(int64(v), stmt.bindParams[i], stmt.dmConn)
+		case uint:
+			bindInParam(stmt, i, BIGINT, false, firstRow)
+			bytes[i], err = G2DB.fromInt64(int64(v), stmt.bindParams[i], stmt.dmConn)
 		case float32:
 			bindInParam(stmt, i, REAL, false, firstRow)
 			bytes[i], err = G2DB.fromFloat32(v, stmt.bindParams[i], stmt.dmConn)
@@ -741,6 +746,9 @@ func encodeArgs(stmt *DmStatement, args []driver.Value, firstRow bool) ([]interf
 		case time.Time:
 			bindInParam(stmt, i, DATETIME, false, firstRow)
 			bytes[i], err = G2DB.fromTime(v, stmt.bindParams[i], stmt.dmConn)
+		case *time.Time:
+			bindInParam(stmt, i, DATETIME, false, firstRow)
+			bytes[i], err = G2DB.fromTime(*v, stmt.bindParams[i], stmt.dmConn)
 		case DmTimestamp:
 			bindInParam(stmt, i, DATETIME, false, firstRow)
 			bytes[i], err = G2DB.fromTime(v.ToTime(), stmt.bindParams[i], stmt.dmConn)
@@ -845,7 +853,7 @@ func encodeArgs(stmt *DmStatement, args []driver.Value, firstRow bool) ([]interf
 				if stmt.bindParams[i].cursorStmt == nil {
 					stmt.bindParams[i].cursorStmt = &DmStatement{dmConn: stmt.dmConn}
 					stmt.bindParams[i].cursorStmt.resetFilterable(&stmt.dmConn.filterable)
-					err = stmt.bindParams[i].cursorStmt.dmConn.Access.Dm_build_63(stmt.bindParams[i].cursorStmt)
+					err = stmt.bindParams[i].cursorStmt.dmConn.Access.Dm_build_475(stmt.bindParams[i].cursorStmt)
 				}
 			}
 		case io.Reader:
@@ -868,6 +876,21 @@ func encodeArgs(stmt *DmStatement, args []driver.Value, firstRow bool) ([]interf
 	return bytes, nil
 }
 
+func checkNull(arg interface{}) bool {
+	if arg == nil {
+		return true
+	}
+
+	innerValuer, ok := arg.(driver.Valuer)
+	if ok {
+		innerValue, err := innerValuer.Value()
+		if err == nil && innerValue == nil {
+			return true
+		}
+	}
+	return false
+}
+
 type converter struct {
 	conn    *DmConnection
 	isBatch bool
@@ -888,6 +911,17 @@ func (c *converter) ConvertValue(v interface{}) (driver.Value, error) {
 			return nil, err
 		}
 
+		rv := reflect.ValueOf(sv)
+		switch rv.Kind() {
+		case reflect.Slice:
+			ek := rv.Type().Elem().Kind()
+			if ek == reflect.Uint8 {
+				return rv.Bytes(), nil
+			} else if ek == reflect.Slice {
+				c.isBatch = true
+				return sv, nil
+			}
+		}
 		return sv, nil
 
 	case decimalDecompose, DmDecimal, *DmDecimal, DmTimestamp, *DmTimestamp, DmIntervalDT, *DmIntervalDT,
@@ -1020,7 +1054,7 @@ func (stmt *DmStatement) executeInner(args []driver.Value, executeType int16) (e
 			return err
 		}
 	}
-	stmt.execInfo, err = stmt.dmConn.Access.Dm_build_121(stmt, bytes, false)
+	stmt.execInfo, err = stmt.dmConn.Access.Dm_build_533(stmt, bytes, false)
 	if err != nil {
 		return err
 	}
@@ -1091,7 +1125,7 @@ func (stmt *DmStatement) executeInner(args []driver.Value, executeType int16) (e
 					v, err = TypeDataSV.bytesToObj(outParamData, nil, stmt.bindParams[i].typeDescriptor)
 				case CURSOR:
 					var tmpExecInfo *execRetInfo
-					if tmpExecInfo, err = stmt.dmConn.Access.Dm_build_131(stmt.bindParams[i].cursorStmt, 1); err != nil {
+					if tmpExecInfo, err = stmt.dmConn.Access.Dm_build_543(stmt.bindParams[i].cursorStmt, 1); err != nil {
 						return err
 					}
 					if tmpExecInfo.hasResultSet {
@@ -1454,7 +1488,7 @@ func (stmt *DmStatement) executeInner(args []driver.Value, executeType int16) (e
 				case *driver.Rows:
 					if stmt.bindParams[i].colType == CURSOR {
 						var tmpExecInfo *execRetInfo
-						tmpExecInfo, err = stmt.dmConn.Access.Dm_build_131(stmt.bindParams[i].cursorStmt, 1)
+						tmpExecInfo, err = stmt.dmConn.Access.Dm_build_543(stmt.bindParams[i].cursorStmt, 1)
 						if err != nil {
 							return err
 						}
@@ -1504,14 +1538,14 @@ func (stmt *DmStatement) executeBatch(args []driver.Value) (err error) {
 
 	var bytes [][]interface{}
 
-	if stmt.execInfo.retSqlType == Dm_build_391 || stmt.execInfo.retSqlType == Dm_build_396 {
+	if stmt.execInfo.retSqlType == Dm_build_803 || stmt.execInfo.retSqlType == Dm_build_808 {
 		return ECGO_INVALID_SQL_TYPE.throw()
 	}
 
 	if stmt.paramCount > 0 && args != nil && len(args) > 0 {
 
 		if len(args) == 1 || stmt.dmConn.dmConnector.batchType == 2 ||
-			(stmt.dmConn.dmConnector.batchNotOnCall && stmt.execInfo.retSqlType == Dm_build_392) {
+			(stmt.dmConn.dmConnector.batchNotOnCall && stmt.execInfo.retSqlType == Dm_build_804) {
 			return stmt.executeBatchByRow(args)
 		} else {
 			for i, arg := range args {
@@ -1525,7 +1559,7 @@ func (stmt *DmStatement) executeBatch(args []driver.Value) (err error) {
 				}
 				bytes = append(bytes, tmpBytes)
 			}
-			stmt.execInfo, err = stmt.dmConn.Access.Dm_build_102(stmt, bytes, stmt.preExec)
+			stmt.execInfo, err = stmt.dmConn.Access.Dm_build_514(stmt, bytes, stmt.preExec)
 		}
 	}
 	return err
@@ -1537,7 +1571,7 @@ func (stmt *DmStatement) executeBatchByRow(args []driver.Value) (err error) {
 	stmt.execInfo.updateCounts = make([]int64, count)
 	var sqlErrBuilder strings.Builder
 	for i := 0; i < count; i++ {
-		tmpExecInfo, err := stmt.dmConn.Access.Dm_build_121(stmt, args[i].([]interface{}), stmt.preExec || i != 0)
+		tmpExecInfo, err := stmt.dmConn.Access.Dm_build_533(stmt, args[i].([]interface{}), stmt.preExec || i != 0)
 		if err == nil {
 			stmt.execInfo.union(tmpExecInfo, i, 1)
 		} else {

@@ -15,9 +15,9 @@ import (
 )
 
 // 发版标记
-var version = "8.1.4.116"
-var build_date = "2025.08.05"
-var svn = "37624"
+var version = "8.1.4.170"
+var build_date = "2025.11.21"
+var svn = "43114"
 
 var globalDmDriver = newDmDriver()
 
@@ -112,4 +112,8 @@ func (d *DmDriver) openConnector(dsn string) (*DmConnector, error) {
 	}
 	connector.createFilterChain(connector, nil)
 	return connector, nil
+}
+
+func GetDriverVersion() string {
+	return version
 }

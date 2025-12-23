@@ -2032,7 +2032,7 @@ type statFlusher struct {
 	flushFreq  int
 	filePath   string
 	filePrefix string
-	buffer     *Dm_build_1214
+	buffer     *Dm_build_0
 }
 
 func newStatFlusher() *statFlusher {
@@ -2043,7 +2043,7 @@ func newStatFlusher() *statFlusher {
 	sf.flushFreq = StatFlushFreq
 	sf.filePath = StatDir
 	sf.filePrefix = "dm_go_stat"
-	sf.buffer = Dm_build_1218()
+	sf.buffer = Dm_build_4()
 	return sf
 }
 
@@ -2105,25 +2105,25 @@ func (sf *statFlusher) writeAndFlush(logs []string, startOff int, l int) {
 	for i := startOff; i < startOff+l; i++ {
 		bytes = []byte(logs[i] + util.StringUtil.LineSeparator())
 
-		sf.buffer.Dm_build_1240(bytes, 0, len(bytes))
+		sf.buffer.Dm_build_26(bytes, 0, len(bytes))
 
-		if sf.buffer.Dm_build_1219() >= FLUSH_SIZE {
+		if sf.buffer.Dm_build_5() >= FLUSH_SIZE {
 			sf.doFlush(sf.buffer)
 		}
 	}
 
-	if sf.buffer.Dm_build_1219() > 0 {
+	if sf.buffer.Dm_build_5() > 0 {
 		sf.doFlush(sf.buffer)
 	}
 }
 
-func (sf *statFlusher) doFlush(buffer *Dm_build_1214) {
+func (sf *statFlusher) doFlush(buffer *Dm_build_0) {
 	if sf.needCreateNewFile() {
 		sf.closeCurrentFile()
 		sf.logFile = sf.createNewFile()
 	}
 	if sf.logFile != nil {
-		buffer.Dm_build_1234(sf.logFile, buffer.Dm_build_1219())
+		buffer.Dm_build_20(sf.logFile, buffer.Dm_build_5())
 	}
 }
 func (sf *statFlusher) closeCurrentFile() {
